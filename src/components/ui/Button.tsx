@@ -10,10 +10,11 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
+    // Keeps a literal white: the label sits on an accent gradient in both themes.
     'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-glow hover:from-indigo-400 hover:to-violet-400 hover:-translate-y-px',
-  secondary: 'border border-white/10 bg-white/10 text-slate-100 hover:bg-white/[0.16]',
-  outline: 'border border-white/15 text-slate-200 hover:border-white/25 hover:bg-white/5',
-  ghost: 'text-slate-300 hover:bg-white/5 hover:text-white',
+  secondary: 'border border-line/10 bg-surface/10 text-slate-100 hover:bg-surface/[0.16]',
+  outline: 'border border-line/15 text-slate-200 hover:border-line/25 hover:bg-surface/5',
+  ghost: 'text-slate-300 hover:bg-surface/5 hover:text-strong',
   danger: 'bg-rose-500/90 text-white hover:bg-rose-500'
 }
 

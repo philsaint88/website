@@ -21,7 +21,7 @@ export function AppNav() {
             href={item.href}
             className={clsx(
               'rounded-lg px-3 py-2 transition',
-              active ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white'
+              active ? 'bg-surface/10 text-strong' : 'text-slate-400 hover:bg-surface/5 hover:text-strong'
             )}
           >
             {item.label}

@@ -34,7 +34,7 @@ export function RequestResetForm() {
   if (sent) {
     return (
       <div className="surface space-y-2 p-6 text-sm">
-        <p className="font-medium text-white">Check your inbox</p>
+        <p className="font-medium text-strong">Check your inbox</p>
         <p className="text-slate-400">
           If an account exists for that email, a password reset link is on its way.
         </p>

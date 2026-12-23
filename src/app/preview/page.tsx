@@ -34,7 +34,7 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="min-h-screen">
-      <div className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/70 backdrop-blur-xl">
+      <div className="sticky top-0 z-40 border-b border-line/5 bg-ink-950/70 backdrop-blur-xl">
         <div className="container flex h-16 items-center justify-between">
           <Logo />
           <div className="flex items-center gap-3">
@@ -54,14 +54,14 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-            <span className="ml-3 rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-slate-400">
+            <span className="ml-3 rounded-md bg-surface/5 px-2 py-0.5 text-[11px] text-slate-400">
               {site ? `${site.name.toLowerCase().replace(/\s+/g, '-')}.foundry.app` : 'your-site.foundry.app'}
             </span>
           </div>
           <div className="rounded-2xl bg-ink-900/70 px-6 py-12 sm:px-16 sm:py-20">
             {nodes.length === 0 ? (
-              <div className="mx-auto max-w-md rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
-                <p className="font-medium text-white">Nothing to preview yet</p>
+              <div className="mx-auto max-w-md rounded-2xl border border-dashed border-line/10 px-6 py-14 text-center">
+                <p className="font-medium text-strong">Nothing to preview yet</p>
                 <p className="mt-1 text-sm text-slate-400">
                   Add blocks in the builder and they&apos;ll appear here.
                 </p>
@@ -98,7 +98,7 @@ function RenderNode({ node }: { node: BuilderNode }) {
   if (node.type === 'image') {
     return (
       <Image
-        className="rounded-2xl border border-white/10"
+        className="rounded-2xl border border-line/10"
         src={props.src ?? 'https://via.placeholder.com/600'}
         alt={props.alt ?? 'Image'}
         width={600}

@@ -1,4 +1,15 @@
 import type { Config } from 'tailwindcss'
+import colors from 'tailwindcss/colors'
+
+/**
+ * Design tokens are CSS custom properties (see `src/app/globals.css`).
+ * Dark values live on `:root`; the light theme overrides them under `.light`.
+ * Tailwind utilities only ever reference the variables, so switching themes is a
+ * token swap — no component knows which theme is active.
+ */
+const token = (name: string) => `rgb(var(${name}) / <alpha-value>)`
+
+const slate = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
 
 export default {
   content: ['./src/**/*.{ts,tsx}'],
@@ -23,17 +34,36 @@ export default {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
       },
       colors: {
+        // Semantic surfaces. `line` = borders/dividers, `surface` = translucent
+        // fills, `strong` = high-emphasis text (replaces raw `text-white`).
+        line: token('--line'),
+        surface: token('--surface'),
+        strong: token('--strong'),
         ink: {
-          950: '#05070f',
-          900: '#080b16',
-          800: '#0d1122',
-          700: '#141a30'
-        }
+          950: token('--ink-950'),
+          900: token('--ink-900'),
+          800: token('--ink-800'),
+          700: token('--ink-700')
+        },
+        slate: Object.fromEntries(slate.map((shade) => [shade, token(`--slate-${shade}`)])),
+        // Accent text shades are only legible on a tinted chip in the dark theme;
+        // the light theme swaps them for the darker end of the same ramp.
+        indigo: {
+          ...colors.indigo,
+          100: token('--indigo-100'),
+          200: token('--indigo-200'),
+          300: token('--indigo-300')
+        },
+        violet: { ...colors.violet, 300: token('--violet-300') },
+        fuchsia: { ...colors.fuchsia, 300: token('--fuchsia-300') },
+        emerald: { ...colors.emerald, 200: token('--emerald-200'), 300: token('--emerald-300') },
+        amber: { ...colors.amber, 100: token('--amber-100'), 300: token('--amber-300') },
+        rose: { ...colors.rose, 200: token('--rose-200'), 300: token('--rose-300') }
       },
       boxShadow: {
-        glow: '0 0 0 1px rgba(255,255,255,0.06), 0 24px 60px -24px rgba(99,102,241,0.55)',
-        card: 'inset 0 1px 0 0 rgba(255,255,255,0.05), 0 24px 60px -32px rgba(0,0,0,0.9)',
-        soft: '0 10px 30px -12px rgba(0,0,0,0.6)'
+        glow: 'var(--shadow-glow)',
+        card: 'var(--shadow-card)',
+        soft: 'var(--shadow-soft)'
       },
       borderRadius: {
         '4xl': '2rem'

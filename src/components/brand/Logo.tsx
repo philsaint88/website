@@ -18,7 +18,7 @@ export function Logo({
         </svg>
       </span>
       {showWordmark && (
-        <span className="text-[15px] font-semibold tracking-tight text-white">Foundry</span>
+        <span className="text-[15px] font-semibold tracking-tight text-strong">Foundry</span>
       )}
     </Link>
   )

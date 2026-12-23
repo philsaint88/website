@@ -4,17 +4,17 @@ import { Logo } from '@/components/brand/Logo'
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-line/5 bg-ink-950/70 backdrop-blur-xl">
       <div className="container flex h-16 items-center justify-between">
         <Logo />
         <nav className="hidden items-center gap-8 text-sm text-slate-400 md:flex">
-          <Link href="/#features" className="transition hover:text-white">
+          <Link href="/#features" className="transition hover:text-strong">
             Features
           </Link>
-          <Link href="/templates" className="transition hover:text-white">
+          <Link href="/templates" className="transition hover:text-strong">
             Templates
           </Link>
-          <Link href="/#pricing" className="transition hover:text-white">
+          <Link href="/#pricing" className="transition hover:text-strong">
             Pricing
           </Link>
         </nav>

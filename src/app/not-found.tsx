@@ -10,7 +10,7 @@ export default function NotFound() {
       <main className="container flex flex-1 items-center justify-center py-16">
         <div className="surface w-full max-w-md p-8 text-center">
           <p className="gradient-text text-5xl font-semibold tracking-tight">404</p>
-          <h1 className="mt-4 text-xl font-semibold text-white">Page not found</h1>
+          <h1 className="mt-4 text-xl font-semibold text-strong">Page not found</h1>
           <p className="mt-2 text-sm text-slate-400">
             The page you&apos;re looking for doesn&apos;t exist or you don&apos;t have access to it.
           </p>

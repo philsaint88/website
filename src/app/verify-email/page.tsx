@@ -46,7 +46,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
           </svg>
         </span>
-        <p className="font-medium text-white">We couldn&apos;t verify your email</p>
+        <p className="font-medium text-strong">We couldn&apos;t verify your email</p>
         <p className="text-slate-400">
           Verification links expire after a short time for security. Sign in to request a fresh one.
         </p>

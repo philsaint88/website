@@ -45,7 +45,7 @@ export function SignUpForm() {
             <path d="M5 12.5l4 4 10-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="font-medium text-white">Check your inbox</p>
+        <p className="font-medium text-strong">Check your inbox</p>
         <p className="text-slate-400">
           We sent a verification link to your email. Confirm your address, then sign in to start building.
         </p>

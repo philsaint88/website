@@ -20,14 +20,14 @@ export function AuthShell({
 }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden border-r border-white/5 p-12 lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative hidden overflow-hidden border-r border-line/5 p-12 lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute -left-24 top-10 h-96 w-96 animate-aurora rounded-full bg-indigo-500/20 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl" />
         <div className="relative">
           <Logo />
         </div>
         <div className="relative max-w-md">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-white">
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-strong">
             The fastest way from an idea to a <span className="gradient-text">live website</span>.
           </h2>
           <ul className="mt-8 space-y-3 text-sm text-slate-300">
@@ -49,7 +49,7 @@ export function AuthShell({
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-strong">{title}</h1>
           <p className="mt-2 text-sm text-slate-400">{subtitle}</p>
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-6 text-sm text-slate-400">{footer}</div>}

@@ -8,6 +8,7 @@ build/
 test-results/
 playwright-report/
 blob-report/
+.lighthouseci/
 public/uploads/
 .vscode/
 .DS_Store

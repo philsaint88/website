@@ -3,7 +3,7 @@ export default function Loading() {
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col items-center gap-4">
         <span
-          className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-indigo-400"
+          className="h-8 w-8 animate-spin rounded-full border-2 border-line/15 border-t-indigo-400"
           role="status"
           aria-label="Loading"
         />

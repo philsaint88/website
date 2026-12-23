@@ -17,7 +17,7 @@ export function NodeView({ node }: { node: BuilderNode }) {
   if (node.type === 'image') {
     return (
       <Image
-        className="rounded-xl border border-white/10"
+        className="rounded-xl border border-line/10"
         src={props.src ?? 'https://via.placeholder.com/600'}
         alt={props.alt ?? 'Image'}
         width={600}

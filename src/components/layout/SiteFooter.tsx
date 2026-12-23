@@ -23,7 +23,7 @@ const groups = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-white/5">
+    <footer className="mt-24 border-t border-line/5">
       <div className="container grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo />
@@ -37,7 +37,7 @@ export function SiteFooter() {
             <ul className="space-y-2 text-sm">
               {group.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-slate-400 transition hover:text-white">
+                  <Link href={link.href} className="text-slate-400 transition hover:text-strong">
                     {link.label}
                   </Link>
                 </li>
@@ -46,7 +46,7 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-white/5 py-6">
+      <div className="border-t border-line/5 py-6">
         <p className="container text-xs text-slate-400">
           © {new Date().getFullYear()} Foundry. Crafted with Next.js, Prisma and Stripe.
         </p>

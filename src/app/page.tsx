@@ -105,7 +105,7 @@ export default function HomePage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 New — instant templates library
               </span>
-              <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              <h1 className="mt-6 text-4xl font-semibold leading-[1.05] tracking-tight text-strong sm:text-5xl lg:text-6xl">
                 Ship a stunning
                 <span className="gradient-text"> website</span> before lunch.
               </h1>
@@ -127,7 +127,7 @@ export default function HomePage() {
               <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6">
                 {stats.map((s) => (
                   <div key={s.label}>
-                    <dt className="text-2xl font-semibold text-white">{s.value}</dt>
+                    <dt className="text-2xl font-semibold text-strong">{s.value}</dt>
                     <dd className="mt-1 text-xs uppercase tracking-widest text-slate-400">{s.label}</dd>
                   </div>
                 ))}
@@ -141,7 +141,7 @@ export default function HomePage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-                  <span className="ml-3 rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-slate-400">
+                  <span className="ml-3 rounded-md bg-surface/5 px-2 py-0.5 text-[11px] text-slate-400">
                     foundry.app/builder
                   </span>
                 </div>
@@ -150,17 +150,17 @@ export default function HomePage() {
                     {['Text', 'Button', 'Image'].map((item) => (
                       <div
                         key={item}
-                        className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-2.5 py-2 text-xs text-slate-300"
+                        className="flex items-center gap-2 rounded-lg border border-line/10 bg-surface/5 px-2.5 py-2 text-xs text-slate-300"
                       >
                         <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
                         {item}
                       </div>
                     ))}
                   </div>
-                  <div className="space-y-3 rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-4">
+                  <div className="space-y-3 rounded-xl border border-dashed border-line/10 bg-surface/[0.02] p-4">
                     <div className="h-3 w-2/3 rounded-full bg-gradient-to-r from-indigo-400/70 to-fuchsia-400/40" />
-                    <div className="h-2 w-full rounded-full bg-white/10" />
-                    <div className="h-2 w-5/6 rounded-full bg-white/10" />
+                    <div className="h-2 w-full rounded-full bg-surface/10" />
+                    <div className="h-2 w-5/6 rounded-full bg-surface/10" />
                     <div className="mt-4 inline-flex rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 px-3 py-1.5 text-[11px] font-medium text-white">
                       Get started
                     </div>
@@ -182,7 +182,7 @@ export default function HomePage() {
         <section id="features" className="container scroll-mt-24 py-20">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">Why Foundry</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
               Everything you need to launch, nothing you don&apos;t.
             </h2>
           </div>
@@ -190,14 +190,14 @@ export default function HomePage() {
             {features.map((f) => (
               <div
                 key={f.title}
-                className="surface group p-6 transition duration-300 hover:-translate-y-1 hover:border-white/20"
+                className="surface group p-6 transition duration-300 hover:-translate-y-1 hover:border-line/20"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-white/10">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
                     <path d={f.icon} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
-                <h3 className="mt-5 font-medium text-white">{f.title}</h3>
+                <h3 className="mt-5 font-medium text-strong">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{f.body}</p>
               </div>
             ))}
@@ -210,7 +210,7 @@ export default function HomePage() {
             {steps.map((s) => (
               <div key={s.n}>
                 <span className="text-sm font-semibold text-indigo-300">{s.n}</span>
-                <h3 className="mt-3 text-lg font-medium text-white">{s.title}</h3>
+                <h3 className="mt-3 text-lg font-medium text-strong">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
               </div>
             ))}
@@ -221,7 +221,7 @@ export default function HomePage() {
         <section id="pricing" className="container scroll-mt-24 py-20">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">Pricing</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
               Simple plans that scale with you
             </h2>
             <p className="mt-4 text-slate-400">Start free. Upgrade when your ideas outgrow the basics.</p>
@@ -241,10 +241,10 @@ export default function HomePage() {
                     Most popular
                   </span>
                 )}
-                <h3 className="font-medium text-white">{p.name}</h3>
+                <h3 className="font-medium text-strong">{p.name}</h3>
                 <p className="mt-1 text-sm text-slate-400">{p.blurb}</p>
                 <p className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-semibold tracking-tight text-white">{p.price}</span>
+                  <span className="text-4xl font-semibold tracking-tight text-strong">{p.price}</span>
                   <span className="text-sm text-slate-400">/mo</span>
                 </p>
                 <ul className="mt-6 space-y-3 text-sm text-slate-300">
@@ -271,9 +271,9 @@ export default function HomePage() {
 
         {/* CTA */}
         <section className="container pb-4">
-          <div className="relative overflow-hidden rounded-4xl border border-white/10 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-fuchsia-500/15 px-8 py-16 text-center">
+          <div className="relative overflow-hidden rounded-4xl border border-line/10 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-fuchsia-500/15 px-8 py-16 text-center">
             <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-500/30 blur-3xl" />
-            <h2 className="relative text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            <h2 className="relative text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
               Your next website is three minutes away.
             </h2>
             <p className="relative mx-auto mt-4 max-w-xl text-slate-300">

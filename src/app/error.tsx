@@ -16,7 +16,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
           </svg>
         </span>
-        <h1 className="mt-5 text-xl font-semibold text-white">Something went wrong</h1>
+        <h1 className="mt-5 text-xl font-semibold text-strong">Something went wrong</h1>
         <p className="mt-2 text-sm text-slate-400">
           An unexpected error interrupted this page. You can retry, or head back home.
         </p>

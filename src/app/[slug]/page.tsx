@@ -56,7 +56,7 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
     return (
       <main className="grid min-h-screen place-items-center px-6">
         <div className="text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-white">{site.name}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-strong">{site.name}</h1>
           <p className="mt-3 text-slate-400">This site has no content yet.</p>
         </div>
       </main>
@@ -73,7 +73,7 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
       <footer className="container mx-auto max-w-3xl px-6 pb-16">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-slate-400 transition hover:border-white/20 hover:text-slate-200"
+          className="inline-flex items-center gap-2 rounded-full border border-line/10 bg-surface/5 px-3.5 py-1.5 text-xs text-slate-400 transition hover:border-line/20 hover:text-slate-200"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-indigo-400 to-violet-400" />
           Built with Foundry
@@ -100,7 +100,7 @@ function PublishedNode({ node }: { node: BuilderNode }) {
   if (node.type === 'image') {
     return (
       <Image
-        className="w-full rounded-2xl border border-white/10"
+        className="w-full rounded-2xl border border-line/10"
         src={props.src ?? 'https://via.placeholder.com/1200'}
         alt={props.alt ?? ''}
         width={1200}

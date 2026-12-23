@@ -2,8 +2,121 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Dark is the default (values on `:root`); the light theme is a
+ * pure variable override applied by adding `.light` to <html>. Nothing else in
+ * the codebase needs to know which theme is active — utilities and component
+ * classes below all resolve through these variables.
+ */
 :root {
   color-scheme: dark;
+
+  /* Surfaces & elevation */
+  --ink-950: 5 7 15;
+  --ink-900: 8 11 22;
+  --ink-800: 13 17 34;
+  --ink-700: 20 26 48;
+
+  /* Text ramp */
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+
+  /* Semantic surfaces */
+  --line: 255 255 255;
+  --surface: 255 255 255;
+  --strong: 255 255 255;
+
+  /* Accent text on tinted chips */
+  --indigo-100: 224 231 255;
+  --indigo-200: 199 210 254;
+  --indigo-300: 165 180 252;
+  --violet-300: 196 181 253;
+  --fuchsia-300: 240 171 252;
+  --emerald-200: 167 243 208;
+  --emerald-300: 110 231 183;
+  --amber-100: 254 243 199;
+  --amber-300: 252 211 77;
+  --rose-200: 254 205 211;
+  --rose-300: 253 164 175;
+
+  /* Elevation */
+  --shadow-glow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 60px -24px rgba(99, 102, 241, 0.55);
+  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 24px 60px -32px rgba(0, 0, 0, 0.9);
+  --shadow-soft: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+
+  /* Aurora backdrop */
+  --aurora: radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.2), transparent 60%),
+    radial-gradient(52rem 52rem at 102% -4%, rgba(217, 70, 239, 0.14), transparent 55%),
+    radial-gradient(46rem 46rem at 50% 118%, rgba(56, 189, 248, 0.12), transparent 60%);
+  --selection-bg: rgba(129, 140, 248, 0.35);
+  --selection-fg: 255 255 255;
+  --grid-line: 255 255 255;
+  --grid-line-alpha: 0.045;
+  --scrollbar-thumb: 148 163 184;
+  --scrollbar-alpha: 0.22;
+  --scrollbar-alpha-hover: 0.4;
+}
+
+.light {
+  color-scheme: light;
+
+  --ink-950: 246 247 251;
+  --ink-900: 255 255 255;
+  --ink-800: 241 243 249;
+  --ink-700: 226 230 240;
+
+  /* Ramp inverted so muted/strong text keeps its contrast on a light surface. */
+  --slate-50: 2 6 23;
+  --slate-100: 15 23 42;
+  --slate-200: 30 41 59;
+  --slate-300: 51 65 85;
+  --slate-400: 71 85 105;
+  --slate-500: 100 116 139;
+  --slate-600: 148 163 184;
+  --slate-700: 203 213 225;
+  --slate-800: 226 232 240;
+  --slate-900: 241 245 249;
+  --slate-950: 248 250 252;
+
+  --line: 15 23 42;
+  --surface: 15 23 42;
+  --strong: 15 23 42;
+
+  --indigo-100: 49 46 129;
+  --indigo-200: 55 48 163;
+  --indigo-300: 67 56 202;
+  --violet-300: 109 40 217;
+  --fuchsia-300: 162 28 175;
+  --emerald-200: 6 95 70;
+  --emerald-300: 4 120 87;
+  --amber-100: 120 53 15;
+  --amber-300: 180 83 9;
+  --rose-200: 159 18 57;
+  --rose-300: 190 18 60;
+
+  --shadow-glow: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 20px 45px -22px rgba(99, 102, 241, 0.45);
+  --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 24px 50px -34px rgba(15, 23, 42, 0.35);
+  --shadow-soft: 0 10px 30px -14px rgba(15, 23, 42, 0.25);
+
+  --aurora: radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(52rem 52rem at 102% -4%, rgba(217, 70, 239, 0.12), transparent 55%),
+    radial-gradient(46rem 46rem at 50% 118%, rgba(56, 189, 248, 0.1), transparent 60%);
+  --selection-bg: rgba(99, 102, 241, 0.22);
+  --selection-fg: 15 23 42;
+  --grid-line: 15 23 42;
+  --grid-line-alpha: 0.05;
+  --scrollbar-thumb: 71 85 105;
+  --scrollbar-alpha: 0.3;
+  --scrollbar-alpha-hover: 0.5;
 }
 
 html,
@@ -14,16 +127,13 @@ body,
 
 body {
   @apply bg-ink-950 font-sans text-slate-200 antialiased;
-  background-image:
-    radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.2), transparent 60%),
-    radial-gradient(52rem 52rem at 102% -4%, rgba(217, 70, 239, 0.14), transparent 55%),
-    radial-gradient(46rem 46rem at 50% 118%, rgba(56, 189, 248, 0.12), transparent 60%);
+  background-image: var(--aurora);
   background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(129, 140, 248, 0.35);
-  color: #fff;
+  background: var(--selection-bg);
+  color: rgb(var(--selection-fg));
 }
 
 ::-webkit-scrollbar {
@@ -34,13 +144,13 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgb(var(--scrollbar-thumb) / var(--scrollbar-alpha));
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgb(var(--scrollbar-thumb) / var(--scrollbar-alpha-hover));
   background-clip: content-box;
 }
 
@@ -58,21 +168,20 @@ body {
 
 @layer components {
   .surface {
-    @apply rounded-2xl border border-white/10 bg-white/[0.03] shadow-card backdrop-blur-xl;
+    @apply rounded-2xl border border-line/10 bg-surface/[0.03] shadow-card backdrop-blur-xl;
   }
   .glass {
-    @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+    @apply border border-line/10 bg-surface/[0.04] backdrop-blur-xl;
   }
   .gradient-text {
     @apply bg-gradient-to-r from-indigo-300 via-violet-300 to-fuchsia-300 bg-clip-text text-transparent;
   }
   .field {
-    @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-indigo-400/60 focus:ring-4 focus:ring-indigo-500/15;
+    @apply w-full rounded-xl border border-line/10 bg-surface/[0.03] px-3.5 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-indigo-400/60 focus:ring-4 focus:ring-indigo-500/15;
   }
   .grid-lines {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-image: linear-gradient(rgb(var(--grid-line) / var(--grid-line-alpha)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid-line) / var(--grid-line-alpha)) 1px, transparent 1px);
     background-size: 44px 44px;
   }
 }

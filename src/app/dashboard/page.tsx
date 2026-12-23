@@ -56,13 +56,36 @@ export default async function DashboardPage() {
     ? subscription.currentPeriodEnd.toLocaleDateString()
     : null
 
+  // First-run guidance: hidden once every step is done.
+  const checklist = [
+    {
+      label: 'Create your first site',
+      href: '/builder',
+      cta: 'Create a site',
+      done: sites.length > 0
+    },
+    {
+      label: 'Publish it to a live URL',
+      href: sites[0] ? `/builder?site=${sites[0].id}` : '/builder',
+      cta: 'Open the builder',
+      done: sites.some((s) => s.published)
+    },
+    {
+      label: 'Unlock every block and template',
+      href: '/#pricing',
+      cta: 'View plans',
+      done: subscriptionActive
+    }
+  ]
+  const completedSteps = checklist.filter((step) => step.done).length
+
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader email={session.user?.email} />
       <main className="container flex-1 space-y-10 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-white">Dashboard</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-strong">Dashboard</h1>
             <p className="mt-2 text-slate-400">Manage your sites, subscription and publishing.</p>
           </div>
           <ButtonLink href="/builder">
@@ -73,6 +96,67 @@ export default async function DashboardPage() {
           </ButtonLink>
         </div>
 
+        {/* First-run checklist */}
+        {completedSteps < checklist.length && (
+          <section className="surface p-6 sm:p-7" aria-labelledby="get-started-heading">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="get-started-heading" className="text-lg font-medium text-strong">
+                  Get started
+                </h2>
+                <p className="mt-1 text-sm text-slate-400">
+                  {completedSteps} of {checklist.length} steps complete.
+                </p>
+              </div>
+              <span className="text-xs uppercase tracking-widest text-slate-400">
+                {Math.round((completedSteps / checklist.length) * 100)}%
+              </span>
+            </div>
+
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface/5">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all"
+                style={{ width: `${(completedSteps / checklist.length) * 100}%` }}
+              />
+            </div>
+
+            <ul className="mt-5 space-y-2">
+              {checklist.map((step) => (
+                <li
+                  key={step.label}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/5 bg-surface/[0.02] px-4 py-3"
+                >
+                  <span className="flex items-center gap-3 text-sm">
+                    <span
+                      aria-hidden="true"
+                      className={
+                        step.done
+                          ? 'grid h-5 w-5 place-items-center rounded-full bg-emerald-500/20 text-emerald-300'
+                          : 'grid h-5 w-5 place-items-center rounded-full border border-line/15 text-transparent'
+                      }
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none">
+                        <path d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span className={step.done ? 'text-slate-400 line-through' : 'text-slate-100'}>
+                      {step.label}
+                    </span>
+                  </span>
+                  {!step.done && (
+                    <Link
+                      href={step.href}
+                      className="rounded-lg border border-line/15 px-3 py-1.5 text-xs text-slate-200 transition hover:border-line/25 hover:bg-surface/5"
+                    >
+                      {step.cta}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Stats */}
         <div className="grid gap-4 sm:grid-cols-3">
           {[
@@ -82,7 +166,7 @@ export default async function DashboardPage() {
           ].map((stat) => (
             <div key={stat.label} className="surface p-5">
               <p className="text-xs uppercase tracking-widest text-slate-500">{stat.label}</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{stat.value}</p>
+              <p className="mt-2 text-2xl font-semibold text-strong">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -91,7 +175,7 @@ export default async function DashboardPage() {
         <section className="surface p-6 sm:p-8">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-medium text-white">Subscription</h2>
+              <h2 className="text-lg font-medium text-strong">Subscription</h2>
               <p className="mt-1 text-sm text-slate-400">
                 {subscriptionActive
                   ? `You're on the ${currentPlanName} plan${periodEnd ? ` — renews ${periodEnd}` : ''}.`
@@ -111,18 +195,18 @@ export default async function DashboardPage() {
                   className={
                     current
                       ? 'rounded-2xl border border-indigo-400/40 bg-indigo-500/10 p-5'
-                      : 'rounded-2xl border border-white/10 bg-white/[0.02] p-5'
+                      : 'rounded-2xl border border-line/10 bg-surface/[0.02] p-5'
                   }
                 >
                   <div className="flex items-center justify-between">
-                    <p className="font-medium text-white">{p.name}</p>
+                    <p className="font-medium text-strong">{p.name}</p>
                     {current && (
                       <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-medium text-indigo-200">
                         Current
                       </span>
                     )}
                   </div>
-                  <p className="mt-3 text-2xl font-semibold text-white">
+                  <p className="mt-3 text-2xl font-semibold text-strong">
                     {money(p.priceCents)}
                     <span className="text-sm font-normal text-slate-500">/mo</span>
                   </p>
@@ -131,7 +215,7 @@ export default async function DashboardPage() {
                     <button
                       type="submit"
                       disabled={current}
-                      className="w-full rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-white/25 hover:bg-white/5 disabled:pointer-events-none disabled:opacity-50"
+                      className="w-full rounded-xl border border-line/15 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-line/25 hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-50"
                     >
                       {current ? 'Active' : `Switch to ${p.name}`}
                     </button>
@@ -145,7 +229,7 @@ export default async function DashboardPage() {
         {/* Sites */}
         <section>
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-medium text-white">Your sites</h2>
+            <h2 className="text-lg font-medium text-strong">Your sites</h2>
             {sites.length > 0 && (
               <span className="text-sm text-slate-500">{sites.length} total</span>
             )}
@@ -153,13 +237,13 @@ export default async function DashboardPage() {
 
           {sites.length === 0 ? (
             <div className="surface mt-4 flex flex-col items-center gap-4 px-6 py-16 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-white/10">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
                   <path d="M4 5h16v11H4zM9 19h6M12 16v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
               <div>
-                <p className="font-medium text-white">No sites yet</p>
+                <p className="font-medium text-strong">No sites yet</p>
                 <p className="mt-1 text-sm text-slate-400">Create your first site or start from a template.</p>
               </div>
               <div className="flex gap-3">
@@ -172,9 +256,9 @@ export default async function DashboardPage() {
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {sites.map((s) => (
-                <div key={s.id} className="surface group flex flex-col p-5 transition hover:-translate-y-1 hover:border-white/20">
+                <div key={s.id} className="surface group flex flex-col p-5 transition hover:-translate-y-1 hover:border-line/20">
                   <div className="flex items-start justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-white/10">
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
                       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
                         <path d="M4 5h16v11H4zM9 19h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
@@ -183,23 +267,23 @@ export default async function DashboardPage() {
                       className={
                         s.published
                           ? 'rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300'
-                          : 'rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-400'
+                          : 'rounded-full bg-surface/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-400'
                       }
                     >
                       {s.published ? 'Published' : 'Draft'}
                     </span>
                   </div>
-                  <p className="mt-4 font-medium text-white">{s.name}</p>
+                  <p className="mt-4 font-medium text-strong">{s.name}</p>
                   <div className="mt-4 flex gap-2 text-sm">
                     <Link
                       href={`/builder?site=${s.id}`}
-                      className="rounded-lg bg-white/10 px-3 py-1.5 text-slate-100 transition hover:bg-white/[0.16]"
+                      className="rounded-lg bg-surface/10 px-3 py-1.5 text-slate-100 transition hover:bg-surface/[0.16]"
                     >
                       Edit
                     </Link>
                     <Link
                       href={`/preview?site=${s.id}`}
-                      className="rounded-lg border border-white/15 px-3 py-1.5 text-slate-300 transition hover:bg-white/5"
+                      className="rounded-lg border border-line/15 px-3 py-1.5 text-slate-300 transition hover:bg-surface/5"
                     >
                       Preview
                     </Link>

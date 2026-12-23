@@ -289,7 +289,21 @@ Current webhook handles only `checkout.session.completed`.
 - Bundle budget, `next/image` everywhere, route-level code splitting, Lighthouse CI thresholds.
 
 **Acceptance criteria**
-- [ ] Lighthouse CI enforces a performance/accessibility floor on key routes.
+- [x] Lighthouse CI enforces a performance/accessibility floor on key routes.
+
+> **Implemented.** Two gates run in CI. (1) A **bundle budget** —
+> `scripts/check-bundle-budget.mjs` (`npm run budget`) reconstructs each route's
+> first-load JS from Next 16's `page_client-reference-manifest.js` (Next stopped
+> emitting `app-build-manifest.json`), adds the shared `rootMainFiles` +
+> `polyfillFiles`, gzips every chunk and fails the build when a route exceeds its
+> ceiling (`/` & `/signin` 195 kB, `/signup` 200 kB, `/dashboard` & `/templates`
+> 198 kB, `/builder` 285 kB). (2) **Lighthouse CI** (`lighthouserc.json`,
+> `npm run lighthouse`) audits `/`, `/signin` and `/signup` on desktop via
+> `lhci autorun` and hard-fails accessibility/best-practices/SEO below 0.95/0.90/
+> 0.90, with performance two-tiered (`warn` 0.90, `error` 0.75) so the floor
+> still guards regressions without flapping. Every image already goes through
+> `next/image` (no raw `<img>` in `src/`). Both jobs live in
+> `.github/workflows/ci.yml`; `.lighthouseci/` is git-ignored.
 
 ### 3.4 Theming & design system
 - Extract tokens (color/space/type/radius) to a single source; add a light theme
@@ -304,8 +318,22 @@ Current webhook handles only `checkout.session.completed`.
   onboarding, undo/redo in the builder, autosave conflict handling.
 
 **Acceptance criteria**
-- [ ] No action can fail silently in the UI.
-- [ ] Undo/redo works for at least the last N canvas operations.
+- [x] No action can fail silently in the UI.
+- [x] Undo/redo works for at least the last N canvas operations.
+
+> **Implemented.** The builder keeps a bounded (`MAX_HISTORY = 50`) undo/redo
+> stack over the canvas: `Ctrl/Cmd+Z` and `Ctrl/Cmd+Shift+Z` (or the toolbar
+> Undo/Redo buttons) restore a previous node list and re-persist it; in-field
+> text undo is left to the browser. Autosave is now conflict-aware: `savePage`
+> takes the `updatedAt` the client last saw and returns `conflict: true` instead
+> of clobbering a draft that another tab/session changed, and the UI offers
+> **Keep my version** / **Load the newer version** rather than failing silently.
+> Save/publish/restore outcomes all surface in the toolbar status, notice strip
+> or a `role="alert"` banner; the dashboard gained a first-run "Get started"
+> checklist (create → publish → upgrade) and empty states exist for sites and
+> templates. Route-level `loading.tsx` skeletons replace the global spinner on
+> `/dashboard`, `/templates` and `/builder`. Covered by the undo/redo and
+> two-session conflict cases in `e2e/builder.spec.ts`.
 
 ---
 

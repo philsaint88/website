@@ -257,7 +257,7 @@ export function BuilderClient({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Builder</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-strong">Builder</h1>
           <p className="mt-1 text-sm text-slate-400">
             Drag a block onto the canvas — or use its{' '}
             <span className="text-slate-300">+</span> button — then fine-tune it on the right.
@@ -273,7 +273,7 @@ export function BuilderClient({
                 ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300'
                 : status === 'error'
                   ? 'border-rose-400/20 bg-rose-500/10 text-rose-200'
-                  : 'border-white/10 bg-white/5 text-slate-400'
+                  : 'border-line/10 bg-surface/5 text-slate-400'
             )}
           >
             <span
@@ -296,14 +296,14 @@ export function BuilderClient({
                   ? saveError || 'Save failed'
                   : 'Autosave on'}
           </span>
-          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-0.5">
+          <div className="flex items-center gap-1 rounded-xl border border-line/10 bg-surface/[0.02] p-0.5">
             <button
               type="button"
               onClick={undo}
               disabled={nodeHistory.past.length === 0}
               aria-label="Undo last canvas change"
               title="Undo (Ctrl/Cmd+Z)"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
                 <path d="M9 14 5 10l4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -317,7 +317,7 @@ export function BuilderClient({
               disabled={nodeHistory.future.length === 0}
               aria-label="Redo canvas change"
               title="Redo (Ctrl/Cmd+Shift+Z)"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
                 <path d="m15 14 4-4-4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -329,7 +329,7 @@ export function BuilderClient({
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/15 px-3.5 text-sm text-slate-200 transition hover:border-white/25 hover:bg-white/5"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-line/15 px-3.5 text-sm text-slate-200 transition hover:border-line/25 hover:bg-surface/5"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
               <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" strokeWidth="1.6" />
@@ -362,7 +362,7 @@ export function BuilderClient({
               type="button"
               onClick={onUnpublish}
               disabled={busy}
-              className="inline-flex h-9 items-center rounded-xl border border-white/15 px-3.5 text-sm text-slate-300 transition hover:border-white/25 hover:bg-white/5 disabled:pointer-events-none disabled:opacity-60"
+              className="inline-flex h-9 items-center rounded-xl border border-line/15 px-3.5 text-sm text-slate-300 transition hover:border-line/25 hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-60"
             >
               Unpublish
             </button>
@@ -430,7 +430,7 @@ export function BuilderClient({
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Blocks</h2>
               <Palette allowedTypes={allowedTypes} onAdd={addNode} />
             </div>
-            <div className="border-t border-white/5 pt-4">
+            <div className="border-t border-line/5 pt-4">
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">History</h2>
               {history.length === 0 ? (
                 <p className="text-xs text-slate-500">Publish to create a restore point.</p>
@@ -439,7 +439,7 @@ export function BuilderClient({
                   {history.map((v) => (
                     <li
                       key={v.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-line/5 bg-surface/[0.02] px-2.5 py-2"
                     >
                       <span className="text-xs text-slate-300">
                         v{v.version}
@@ -451,7 +451,7 @@ export function BuilderClient({
                         type="button"
                         onClick={() => onRestore(v.id)}
                         disabled={busy || v.id.startsWith('pending-')}
-                        className="rounded-md px-2 py-1 text-[11px] text-indigo-300 transition hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+                        className="rounded-md px-2 py-1 text-[11px] text-indigo-300 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
                       >
                         Restore
                       </button>
@@ -498,7 +498,7 @@ export function BuilderClient({
                 type="button"
                 autoFocus
                 onClick={() => setPreviewOpen(false)}
-                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+                className="rounded-lg border border-line/10 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-surface/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
               >
                 Close
               </button>
@@ -522,7 +522,7 @@ function Inspector({
 }) {
   if (!node) {
     return (
-      <p className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-slate-500">
+      <p className="rounded-xl border border-dashed border-line/10 px-4 py-8 text-center text-sm text-slate-500">
         Select a block on the canvas to edit its content.
       </p>
     )
@@ -530,7 +530,7 @@ function Inspector({
 
   return (
     <div className="space-y-4">
-      <span className="inline-flex rounded-md bg-white/5 px-2 py-0.5 text-[11px] uppercase tracking-wide text-slate-400">
+      <span className="inline-flex rounded-md bg-surface/5 px-2 py-0.5 text-[11px] uppercase tracking-wide text-slate-400">
         {node.type}
       </span>
 
@@ -630,7 +630,7 @@ function ImageUpload({ onUploaded }: { onUploaded: (url: string) => void }) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex h-9 items-center rounded-xl border border-white/15 px-3.5 text-sm text-slate-200 transition hover:border-white/25 hover:bg-white/5 disabled:pointer-events-none disabled:opacity-60"
+          className="inline-flex h-9 items-center rounded-xl border border-line/15 px-3.5 text-sm text-slate-200 transition hover:border-line/25 hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-60"
         >
           {busy ? 'Uploading…' : 'Choose file'}
         </button>
