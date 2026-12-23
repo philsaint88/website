@@ -7,10 +7,11 @@ export function NodeView({ node }: { node: BuilderNode }) {
     return <p className="text-base leading-relaxed text-slate-200">{props.content ?? 'Text'}</p>
   }
   if (node.type === 'button') {
+    // Rendered as static content: this is a visual preview, not a working link.
     return (
-      <button className="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-sm font-medium text-white shadow-glow">
+      <span className="inline-block rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-sm font-medium text-white shadow-glow">
         {props.label ?? 'Button'}
-      </button>
+      </span>
     )
   }
   if (node.type === 'image') {

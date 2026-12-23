@@ -9,6 +9,7 @@ export const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL)
  */
 export async function resetDatabase(): Promise<void> {
   await prisma.processedWebhookEvent.deleteMany()
+  await prisma.asset.deleteMany()
   await prisma.userSubscription.deleteMany()
   await prisma.passwordResetToken.deleteMany()
   await prisma.verificationToken.deleteMany()

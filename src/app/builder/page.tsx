@@ -8,7 +8,7 @@ import { nodeTreeSchema, type BuilderNode } from '@/components/builder/types'
 import { logger } from '@/lib/logger'
 import { AppHeader } from '@/components/layout/AppHeader'
 
-export const metadata: Metadata = { title: 'Builder' }
+export const metadata: Metadata = { title: 'Builder', robots: { index: false, follow: false } }
 
 export default async function BuilderPage({ searchParams }: { searchParams: Promise<{ site?: string }> }) {
   const { site: siteId } = await searchParams
@@ -17,6 +17,7 @@ export default async function BuilderPage({ searchParams }: { searchParams: Prom
   if (!user) redirect('/signin')
 
   let initialNodes: BuilderNode[] = []
+  let initialUpdatedAt: string | null = null
   let site: { slug: string | null; published: boolean; publishedAt: Date | null } | null = null
   let versions: { id: string; version: number; createdAt: Date }[] = []
 
@@ -26,13 +27,14 @@ export default async function BuilderPage({ searchParams }: { searchParams: Prom
     site = { slug: owned.slug, published: owned.published, publishedAt: owned.publishedAt }
     const page = await prisma.page.findFirst({
       where: { siteId: owned.id, path: '/' },
-      select: { data: true }
+      select: { data: true, updatedAt: true }
     })
     const parsed = nodeTreeSchema.safeParse(page?.data)
     if (page && !parsed.success) {
       logger.warn('builder_page_data_invalid', { siteId: owned.id, issues: parsed.error.issues.length })
     }
     initialNodes = parsed.success ? parsed.data : []
+    initialUpdatedAt = page?.updatedAt.toISOString() ?? null
     versions = await prisma.siteVersion.findMany({
       where: { siteId: owned.id },
       orderBy: { version: 'desc' },
@@ -49,6 +51,7 @@ export default async function BuilderPage({ searchParams }: { searchParams: Prom
       <main className="container flex-1 py-8">
         <BuilderClient
           initialNodes={initialNodes}
+          initialUpdatedAt={initialUpdatedAt}
           siteId={siteId}
           allowedTypes={allowedTypes}
           slug={site?.slug ?? null}

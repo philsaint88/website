@@ -129,10 +129,14 @@ Today each surface re-implements ad-hoc ownership checks, and `/preview` has non
 - Custom domains (map host → site) and a slug/`updatedAt`-based cache with
   revalidation on publish.
 
+> Implemented via `/[slug]` (see `src/app/[slug]/page.tsx`), snapshots in
+> `SiteVersion`, ISR (`revalidate = 60`) plus `revalidatePath` on publish and
+> unpublish. Custom-domain mapping is still open.
+
 **Acceptance criteria**
-- [ ] Publishing produces a shareable public URL that renders without auth.
-- [ ] Editing a draft does not change the live site until re-published.
-- [ ] Unpublishing removes public access immediately.
+- [x] Publishing produces a shareable public URL that renders without auth.
+- [x] Editing a draft does not change the live site until re-published.
+- [x] Unpublishing removes public access immediately.
 
 ### 1.2 Adopt Prisma migrations
 - Replace `db push` with `prisma migrate dev` and commit `prisma/migrations/`.
@@ -153,9 +157,18 @@ Current webhook handles only `checkout.session.completed`.
 - Gate product features by plan (the builder palette already reads plan `features`).
 
 **Acceptance criteria**
-- [ ] Replaying the same webhook event is a no-op.
-- [ ] Cancelling in Stripe downgrades the user within one webhook cycle.
-- [ ] `currentPeriodEnd` is populated and drives access checks.
+- [x] Replaying the same webhook event is a no-op.
+- [x] Cancelling in Stripe downgrades the user within one webhook cycle.
+- [x] `currentPeriodEnd` is populated and drives access checks.
+
+> Implemented in `src/app/api/webhooks/stripe/route.ts` with a PK'd
+> `ProcessedWebhookEvent` claim (P2002 = duplicate → no-op, and the claim is
+> released if a handler throws so Stripe retries). Handlers cover
+> `checkout.session.completed`, `customer.subscription.updated` / `.deleted`,
+> and `invoice.payment_failed`. `stripeCustomerId` / `stripeSubscriptionId` are
+> stored on `UserSubscription`; `currentPeriodEnd` feeds
+> `src/lib/billing.ts` → `isSubscriptionActive` / `getUserAllowedFeatures`,
+> which drive the builder palette gating.
 
 ### 1.4 Asset uploads
 - Image blocks currently only accept a URL (`via.placeholder.com`).
@@ -163,8 +176,16 @@ Current webhook handles only `checkout.session.completed`.
   (type, size) and an `Asset` model.
 
 **Acceptance criteria**
-- [ ] A user uploads an image in the builder and it renders without an external URL.
-- [ ] Oversized / wrong-type uploads are rejected client- and server-side.
+- [x] A user uploads an image in the builder and it renders without an external URL.
+- [x] Oversized / wrong-type uploads are rejected client- and server-side.
+
+> Implemented via `POST /api/uploads` (authz → rate limit → Zod metadata check →
+> magic-byte sniff → store → `Asset` row) and the builder's "Upload image"
+> control (`src/app/builder/BuilderClient.tsx`), which rejects bad type/size
+> before hitting the network. Files land on local disk under
+> `public/uploads` (served at `/uploads/<key>`; override with `UPLOAD_DIR`) —
+> the `src/lib/storage.ts` boundary is where an S3-compatible driver would drop
+> in for multi-instance deployments.
 
 ### 1.5 Data model hardening
 - Add indexes: `Site.ownerId`, `Page.siteId`.
@@ -173,8 +194,14 @@ Current webhook handles only `checkout.session.completed`.
 - Add soft delete (`deletedAt`) where recovery matters.
 
 **Acceptance criteria**
-- [ ] `prisma validate` passes and the migration adds the indexes.
-- [ ] Builder exposes at least "restore previous version".
+- [x] `prisma validate` passes and the migration adds the indexes.
+- [x] Builder exposes at least "restore previous version".
+
+> Migration `20261223000000_tier1_model_hardening` adds `Site.ownerId` /
+> `Page.siteId` indexes, `createdAt` / `updatedAt`, `Site.slug` (unique),
+> soft-delete (`deletedAt`), the `SiteVersion` history table, and unique
+> Stripe-id indexes. The builder's History sidebar restores any snapshot into
+> the draft via `restoreVersion` in `src/app/builder/actions.ts`.
 
 ---
 
@@ -225,16 +252,38 @@ Current webhook handles only `checkout.session.completed`.
   `prefers-reduced-motion`.
 
 **Acceptance criteria**
-- [ ] The full build→save flow is completable with keyboard only.
-- [ ] Automated a11y checks (axe) pass on core pages; no critical violations.
+- [x] The full build→save flow is completable with keyboard only.
+- [x] Automated a11y checks (axe) pass on core pages; no critical violations.
+
+> **Implemented.** Each palette block now exposes a keyboard-operable **Add**
+> button (the drag surface stays for pointer users); canvas blocks are
+> `role="button"` with `aria-pressed` and Enter/Space activation; the remove
+> control is revealed on focus; the preview overlay is a labelled `role="dialog"`
+> closable with Escape; a `role="status"` live region announces canvas/save
+> changes. `prefers-reduced-motion` disables decorative animation in
+> `globals.css`; muted marketing text was darkened (`slate-500/600 → slate-400`)
+> to clear the AA contrast threshold. Verified by `e2e/a11y.spec.ts`
+> (`@axe-core/playwright`, no serious/critical violations on `/`, `/signin`,
+> `/signup`) and the keyboard-only build→save flow in `e2e/builder.spec.ts`.
 
 ### 3.2 SEO & metadata
 - Per-page metadata, canonical URLs, OG/Twitter images, `sitemap.ts`, `robots.ts`,
   JSON-LD for marketing pages.
 
 **Acceptance criteria**
-- [ ] Marketing pages emit complete OG tags and validate in a social preview.
-- [ ] `sitemap.xml` and `robots.txt` are served correctly.
+- [x] Marketing pages emit complete OG tags and validate in a social preview.
+- [x] `sitemap.xml` and `robots.txt` are served correctly.
+
+> **Implemented.** A dependency-free `src/lib/site.ts` holds the brand config and
+> `siteUrl()`/`absoluteUrl()` helpers (base from `NEXT_PUBLIC_SITE_URL`, falling
+> back to `AUTH_URL` then localhost). The root layout sets `metadataBase`,
+> `openGraph`, `twitter` and `robots`; `src/app/opengraph-image.tsx` +
+> `twitter-image.tsx` generate the 1200×630 card via `next/og`; the marketing
+> home adds canonical + `SoftwareApplication` JSON-LD; `[slug]` sites get
+> per-site canonical/OG; authenticated + auth-flow screens are `noindex`.
+> `sitemap.ts` (dynamic, lists static routes + published sites) and `robots.ts`
+> are served at `/sitemap.xml` and `/robots.txt`. Guarded by
+> `src/lib/__tests__/site.test.ts`.
 
 ### 3.3 Performance
 - Bundle budget, `next/image` everywhere, route-level code splitting, Lighthouse CI thresholds.

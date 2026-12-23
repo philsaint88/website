@@ -1,7 +1,14 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { signIn } from '@/auth'
 import { AuthShell } from '@/components/layout/AuthShell'
 import { Button } from '@/components/ui/Button'
+
+export const metadata: Metadata = {
+  title: 'Sign in',
+  description: 'Sign in to your Foundry account to keep building.',
+  alternates: { canonical: '/signin' }
+}
 
 export default function SignInPage() {
   async function credentialsSignIn(formData: FormData) {

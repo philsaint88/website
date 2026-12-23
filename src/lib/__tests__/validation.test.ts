@@ -1,12 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import {
   PASSWORD_MIN_LENGTH,
+  ALLOWED_IMAGE_TYPES,
+  MAX_UPLOAD_BYTES,
   emailSchema,
   passwordSchema,
   registerSchema,
   resetPasswordSchema,
   checkoutSchema,
-  templateApplySchema
+  templateApplySchema,
+  uploadSchema
 } from '../validation'
 
 describe('passwordSchema', () => {
@@ -71,5 +74,23 @@ describe('checkoutSchema and templateApplySchema', () => {
   it('accept missing identifier fields when absent', () => {
     expect(checkoutSchema.safeParse({}).success).toBe(false)
     expect(templateApplySchema.safeParse({}).success).toBe(false)
+  })
+})
+
+describe('uploadSchema', () => {
+  it('accepts every allowed image type at the size limit', () => {
+    for (const mimeType of ALLOWED_IMAGE_TYPES) {
+      expect(uploadSchema.safeParse({ mimeType, size: MAX_UPLOAD_BYTES }).success).toBe(true)
+    }
+  })
+
+  it('rejects disallowed mime types', () => {
+    expect(uploadSchema.safeParse({ mimeType: 'text/plain', size: 100 }).success).toBe(false)
+    expect(uploadSchema.safeParse({ mimeType: 'image/svg+xml', size: 100 }).success).toBe(false)
+  })
+
+  it('rejects empty and oversized files', () => {
+    expect(uploadSchema.safeParse({ mimeType: 'image/png', size: 0 }).success).toBe(false)
+    expect(uploadSchema.safeParse({ mimeType: 'image/png', size: MAX_UPLOAD_BYTES + 1 }).success).toBe(false)
   })
 })

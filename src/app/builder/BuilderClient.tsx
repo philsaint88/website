@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Link from 'next/link'
 import {
   DndContext,
@@ -13,14 +13,22 @@ import { Palette } from '@/components/builder/Palette'
 import { BuilderCanvas } from '@/components/builder/BuilderCanvas'
 import { Preview } from '@/components/builder/Preview'
 import { createNode, type BuilderNode, type BuilderNodeProps, type NodeType } from '@/components/builder/types'
+import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/validation'
 import { savePage, publishSite, unpublishSite, restoreVersion } from './actions'
 
 type Status = 'idle' | 'saving' | 'saved' | 'error'
 
 type VersionSummary = { id: string; version: number; createdAt: string }
 
+/** Undo/redo stacks over the canvas node list. `present` is what's on screen. */
+type NodeHistory = { past: BuilderNode[][]; present: BuilderNode[]; future: BuilderNode[][] }
+
+/** How many canvas operations can be undone. */
+const MAX_HISTORY = 50
+
 export function BuilderClient({
   initialNodes,
+  initialUpdatedAt,
   siteId,
   allowedTypes,
   slug,
@@ -29,6 +37,7 @@ export function BuilderClient({
   versions
 }: {
   initialNodes: BuilderNode[]
+  initialUpdatedAt: string | null
   siteId?: string
   allowedTypes: string[]
   slug: string | null
@@ -36,7 +45,8 @@ export function BuilderClient({
   publishedAt: string | null
   versions: VersionSummary[]
 }) {
-  const [nodes, setNodes] = useState<BuilderNode[]>(initialNodes)
+  const [nodeHistory, setNodeHistory] = useState<NodeHistory>({ past: [], present: initialNodes, future: [] })
+  const nodes = nodeHistory.present
   const [selectedId, setSelectedId] = useState<string | null>(initialNodes[0]?.id ?? null)
   const [status, setStatus] = useState<Status>('idle')
   const [saveError, setSaveError] = useState('')
@@ -46,28 +56,41 @@ export function BuilderClient({
   const [history, setHistory] = useState<VersionSummary[]>(versions)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const [conflict, setConflict] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Tracks the active site id, including one created on the first save of a new site.
   const siteIdRef = useRef(siteId)
+  // Last `updatedAt` the server reported for the draft page (optimistic-concurrency token).
+  const updatedAtRef = useRef(initialUpdatedAt)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
 
-  async function saveNow(next: BuilderNode[]): Promise<boolean> {
+  async function saveNow(next: BuilderNode[], options?: { force?: boolean }): Promise<boolean> {
     if (timer.current) clearTimeout(timer.current)
     setStatus('saving')
     setSaveError('')
-    const result = await savePage({ siteId: siteIdRef.current, nodes: next })
+    const result = await savePage({
+      siteId: siteIdRef.current,
+      nodes: next,
+      baseUpdatedAt: options?.force ? null : updatedAtRef.current
+    })
     if (result.ok) {
       siteIdRef.current = result.siteId
+      updatedAtRef.current = result.updatedAt
+      setConflict(false)
       setStatus('saved')
       return true
     }
     setSaveError(result.error)
     setStatus('error')
+    if (result.conflict) setConflict(true)
     return false
   }
 
   function persist(next: BuilderNode[]) {
+    // Pause autosave while a conflict is unresolved so we don't loop on writes.
+    if (conflict) return
     setStatus('saving')
     setSaveError('')
     if (timer.current) clearTimeout(timer.current)
@@ -77,22 +100,75 @@ export function BuilderClient({
   }
 
   function update(next: BuilderNode[]) {
-    setNodes(next)
+    setNodeHistory((current) => ({
+      past: [...current.past, current.present].slice(-MAX_HISTORY),
+      present: next,
+      future: []
+    }))
     persist(next)
+  }
+
+  /** Keep the selected block if it still exists, otherwise fall back to the first. */
+  function keepSelection(list: BuilderNode[]) {
+    setSelectedId((id) => (id && list.some((n) => n.id === id) ? id : list[0]?.id ?? null))
+  }
+
+  /** Move the canvas back to the previously committed state (Ctrl/Cmd+Z). */
+  function undo() {
+    if (nodeHistory.past.length === 0) return
+    const previous = nodeHistory.past[nodeHistory.past.length - 1]
+    setNodeHistory({
+      past: nodeHistory.past.slice(0, -1),
+      present: previous,
+      future: [nodeHistory.present, ...nodeHistory.future].slice(0, MAX_HISTORY)
+    })
+    keepSelection(previous)
+    persist(previous)
+    setAnnouncement('Undid the last change.')
+  }
+
+  /** Re-apply the most recently undone state (Ctrl/Cmd+Shift+Z). */
+  function redo() {
+    if (nodeHistory.future.length === 0) return
+    const next = nodeHistory.future[0]
+    setNodeHistory({
+      past: [...nodeHistory.past, nodeHistory.present].slice(-MAX_HISTORY),
+      present: next,
+      future: nodeHistory.future.slice(1)
+    })
+    keepSelection(next)
+    persist(next)
+    setAnnouncement('Redid the change.')
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return
+    const target = event.target as HTMLElement
+    // Leave in-field text undo to the browser.
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return
+    event.preventDefault()
+    if (event.shiftKey) redo()
+    else undo()
+  }
+
+  function addNode(type: NodeType) {
+    const node = createNode(type)
+    update([...nodes, node])
+    setSelectedId(node.id)
+    setAnnouncement(`Added ${type} block. It is now selected.`)
   }
 
   function onDragEnd(event: DragEndEvent) {
     const type = event.active?.data?.current?.type as NodeType | undefined
     if (event.over?.id === 'canvas' && type) {
-      const node = createNode(type)
-      update([...nodes, node])
-      setSelectedId(node.id)
+      addNode(type)
     }
   }
 
   function removeNode(id: string) {
     update(nodes.filter((n) => n.id !== id))
     if (selectedId === id) setSelectedId(null)
+    setAnnouncement('Block removed.')
   }
 
   function setProps(id: string, patch: Partial<BuilderNodeProps>) {
@@ -156,7 +232,8 @@ export function BuilderClient({
     try {
       const result = await restoreVersion({ siteId: id, versionId })
       if (result.ok) {
-        setNodes(result.nodes)
+        // A restore is a fresh starting point: drop both undo and redo stacks.
+        setNodeHistory({ past: [], present: result.nodes, future: [] })
         setSelectedId(result.nodes[0]?.id ?? null)
         setStatus('saved')
         setNotice({ tone: 'ok', text: 'Restored to draft. Publish to make it live.' })
@@ -171,15 +248,25 @@ export function BuilderClient({
   const selected = nodes.find((n) => n.id === selectedId) ?? null
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" onKeyDown={onKeyDown}>
+      {/* Screen-reader announcements for canvas + save state changes. */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-white">Builder</h1>
-          <p className="mt-1 text-sm text-slate-400">Drag blocks onto the canvas and fine-tune them on the right.</p>
+          <p className="mt-1 text-sm text-slate-400">
+            Drag a block onto the canvas — or use its{' '}
+            <span className="text-slate-300">+</span> button — then fine-tune it on the right.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span
+            role="status"
+            aria-live="polite"
             className={clsx(
               'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs',
               status === 'saved'
@@ -209,6 +296,36 @@ export function BuilderClient({
                   ? saveError || 'Save failed'
                   : 'Autosave on'}
           </span>
+          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-0.5">
+            <button
+              type="button"
+              onClick={undo}
+              disabled={nodeHistory.past.length === 0}
+              aria-label="Undo last canvas change"
+              title="Undo (Ctrl/Cmd+Z)"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+                <path d="M9 14 5 10l4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M5 10h9a5 5 0 0 1 0 10h-1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Undo
+            </button>
+            <button
+              type="button"
+              onClick={redo}
+              disabled={nodeHistory.future.length === 0}
+              aria-label="Redo canvas change"
+              title="Redo (Ctrl/Cmd+Shift+Z)"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-white/5 disabled:pointer-events-none disabled:opacity-40"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+                <path d="m15 14 4-4-4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M19 10h-9a5 5 0 0 0 0 10h1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Redo
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
@@ -279,13 +396,39 @@ export function BuilderClient({
         </div>
       )}
 
+      {/* Autosave conflict: another tab/session saved this draft first. */}
+      {conflict && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100"
+        >
+          <span className="flex-1">
+            This draft was changed in another tab or session, so your last edits were not saved.
+          </span>
+          <button
+            type="button"
+            onClick={() => void saveNow(nodes, { force: true })}
+            className="inline-flex h-8 items-center rounded-lg bg-amber-400/90 px-3 text-xs font-medium text-ink-950 transition hover:bg-amber-300"
+          >
+            Keep my version
+          </button>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex h-8 items-center rounded-lg border border-amber-300/40 px-3 text-xs text-amber-100 transition hover:bg-amber-500/20"
+          >
+            Load the newer version
+          </button>
+        </div>
+      )}
+
       {/* Workspace */}
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
         <div className="grid gap-6 lg:grid-cols-[16rem_1fr] xl:grid-cols-[16rem_1fr_18rem]">
           <aside className="surface h-max space-y-6 p-4">
             <div>
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Blocks</h2>
-              <Palette allowedTypes={allowedTypes} />
+              <Palette allowedTypes={allowedTypes} onAdd={addNode} />
             </div>
             <div className="border-t border-white/5 pt-4">
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">History</h2>
@@ -333,8 +476,18 @@ export function BuilderClient({
 
       {/* Preview overlay */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-4 backdrop-blur-sm">
-          <div className="surface w-full max-w-3xl overflow-hidden rounded-4xl p-2 shadow-glow">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-4 backdrop-blur-sm"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setPreviewOpen(false)
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site preview"
+            className="surface w-full max-w-3xl overflow-hidden rounded-4xl p-2 shadow-glow"
+          >
             <div className="flex items-center justify-between px-3 py-2.5">
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" />
@@ -343,8 +496,9 @@ export function BuilderClient({
               </div>
               <button
                 type="button"
+                autoFocus
                 onClick={() => setPreviewOpen(false)}
-                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-white/5"
+                className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60"
               >
                 Close
               </button>
@@ -404,6 +558,7 @@ function Inspector({
 
       {node.type === 'image' && (
         <>
+          <ImageUpload onUploaded={(url) => onChange(node.id, { src: url })} />
           <label className="block space-y-1.5">
             <span className="text-sm text-slate-300">Image URL</span>
             <input
@@ -422,6 +577,75 @@ function Inspector({
           </label>
         </>
       )}
+    </div>
+  )
+}
+
+const MAX_UPLOAD_MB = MAX_UPLOAD_BYTES / 1024 / 1024
+
+function ImageUpload({ onUploaded }: { onUploaded: (url: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function onFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // Reset so selecting the same file again still fires a change event.
+    event.target.value = ''
+    if (!file) return
+
+    setError('')
+    if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+      setError(`Unsupported image type. Use ${ALLOWED_IMAGE_TYPES.join(', ')}.`)
+      return
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError(`Image must be ${MAX_UPLOAD_MB} MB or smaller.`)
+      return
+    }
+
+    setBusy(true)
+    try {
+      const body = new FormData()
+      body.append('file', file)
+      const res = await fetch('/api/uploads', { method: 'POST', body })
+      const data = (await res.json().catch(() => null)) as { asset?: { url?: string }; error?: string } | null
+      if (!res.ok || !data?.asset?.url) {
+        setError(data?.error ?? 'Upload failed.')
+        return
+      }
+      onUploaded(data.asset.url)
+    } catch {
+      setError('Upload failed. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <span className="text-sm text-slate-300">Upload image</span>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          className="inline-flex h-9 items-center rounded-xl border border-white/15 px-3.5 text-sm text-slate-200 transition hover:border-white/25 hover:bg-white/5 disabled:pointer-events-none disabled:opacity-60"
+        >
+          {busy ? 'Uploading…' : 'Choose file'}
+        </button>
+        <span className="text-xs text-slate-500">
+          PNG, JPEG, WEBP, GIF · up to {MAX_UPLOAD_MB} MB
+        </span>
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ALLOWED_IMAGE_TYPES.join(',')}
+        className="hidden"
+        onChange={onFile}
+      />
+      {error && <p className="text-xs text-rose-300">{error}</p>}
     </div>
   )
 }

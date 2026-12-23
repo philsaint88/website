@@ -20,6 +20,8 @@ export function BuilderCanvas({
   return (
     <div
       ref={setNodeRef}
+      role="region"
+      aria-label="Canvas"
       className={clsx(
         'min-h-[24rem] space-y-3 rounded-2xl border border-dashed p-4 transition',
         isOver ? 'border-indigo-400/60 bg-indigo-500/[0.06]' : 'border-white/10'
@@ -39,33 +41,41 @@ export function BuilderCanvas({
         nodes.map((node) => {
           const active = selectedId === node.id
           return (
-            <div
-              key={node.id}
-              onClick={() => onSelect(node.id)}
-              className={clsx(
-                'group relative cursor-pointer rounded-xl border p-4 transition',
-                active
-                  ? 'border-indigo-400/60 bg-white/[0.04] ring-1 ring-indigo-400/40'
-                  : 'border-white/10 hover:border-white/25'
-              )}
-            >
-              <span className="absolute left-3 top-3 hidden rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-400 group-hover:inline">
-                {node.type}
-              </span>
+            <div key={node.id} className="group relative">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-pressed={active}
+                aria-label={`Select ${node.type} block`}
+                onClick={() => onSelect(node.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onSelect(node.id)
+                  }
+                }}
+                className={clsx(
+                  'cursor-pointer rounded-xl border p-4 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60',
+                  active
+                    ? 'border-indigo-400/60 bg-white/[0.04] ring-1 ring-indigo-400/40'
+                    : 'border-white/10 hover:border-white/25'
+                )}
+              >
+                <span className="absolute left-3 top-3 hidden rounded-md bg-white/5 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-400 group-hover:inline">
+                  {node.type}
+                </span>
+                <NodeView node={node} />
+              </div>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onRemove(node.id)
-                }}
+                onClick={() => onRemove(node.id)}
                 aria-label={`Remove ${node.type} block`}
-                className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-lg border border-white/10 bg-ink-900/80 text-slate-400 opacity-0 transition hover:border-rose-400/40 hover:text-rose-300 group-hover:opacity-100"
+                className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-lg border border-white/10 bg-ink-900/80 text-slate-400 opacity-0 transition hover:border-rose-400/40 hover:text-rose-300 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 group-hover:opacity-100"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               </button>
-              <NodeView node={node} />
             </div>
           )
         })

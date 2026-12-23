@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { AuthShell } from '@/components/layout/AuthShell'
 
-export const metadata: Metadata = { title: 'Verify email' }
+export const metadata: Metadata = { title: 'Verify email', robots: { index: false, follow: false } }
 
 async function verify(token: string) {
   const vt = await prisma.verificationToken.findUnique({ where: { token } })

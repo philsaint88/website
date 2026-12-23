@@ -1,6 +1,24 @@
+import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { ButtonLink } from '@/components/ui/Button'
+import { siteConfig, siteUrl } from '@/lib/site'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { url: '/' }
+}
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: siteConfig.name,
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Web',
+  description: siteConfig.description,
+  url: siteUrl(),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+}
 
 const stats = [
   { value: '12k+', label: 'Sites shipped' },
@@ -70,6 +88,10 @@ const plans = [
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <SiteHeader />
 
       <main className="flex-1">
@@ -106,7 +128,7 @@ export default function HomePage() {
                 {stats.map((s) => (
                   <div key={s.label}>
                     <dt className="text-2xl font-semibold text-white">{s.value}</dt>
-                    <dd className="mt-1 text-xs uppercase tracking-widest text-slate-500">{s.label}</dd>
+                    <dd className="mt-1 text-xs uppercase tracking-widest text-slate-400">{s.label}</dd>
                   </div>
                 ))}
               </dl>
@@ -145,7 +167,7 @@ export default function HomePage() {
                   </div>
                 </div>
               </div>
-              <div className="mt-4 flex justify-center gap-6 text-[11px] uppercase tracking-widest text-slate-600">
+              <div className="mt-4 flex justify-center gap-6 text-[11px] uppercase tracking-widest text-slate-400">
                 <span>Responsive</span>
                 <span>·</span>
                 <span>No code</span>
@@ -223,7 +245,7 @@ export default function HomePage() {
                 <p className="mt-1 text-sm text-slate-400">{p.blurb}</p>
                 <p className="mt-6 flex items-baseline gap-1">
                   <span className="text-4xl font-semibold tracking-tight text-white">{p.price}</span>
-                  <span className="text-sm text-slate-500">/mo</span>
+                  <span className="text-sm text-slate-400">/mo</span>
                 </p>
                 <ul className="mt-6 space-y-3 text-sm text-slate-300">
                   {p.features.map((f) => (

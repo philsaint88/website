@@ -35,10 +35,13 @@ const getPublishedSite = cache(async (slug: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const data = await getPublishedSite(slug)
-  if (!data) return { title: 'Site not found' }
+  if (!data) return { title: 'Site not found', robots: { index: false, follow: false } }
+  const description = `${data.site.name} — published with Foundry.`
   return {
     title: data.site.name,
-    description: `${data.site.name} — published with Foundry.`
+    description,
+    alternates: { canonical: `/${slug}` },
+    openGraph: { type: 'website', title: data.site.name, description, url: `/${slug}` }
   }
 }
 

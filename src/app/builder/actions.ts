@@ -6,9 +6,27 @@ import { nodeTreeSchema, siteSnapshotSchema, type BuilderNode } from '@/componen
 import { generateUniqueSiteSlug } from '@/lib/slug'
 import { logger } from '@/lib/logger'
 
-export type SavePageResult = { ok: true; siteId: string } | { ok: false; error: string }
+export type SavePageResult =
+  | { ok: true; siteId: string; updatedAt: string }
+  | { ok: false; error: string; conflict?: boolean }
 
-export async function savePage({ siteId, nodes }: { siteId?: string; nodes: unknown }): Promise<SavePageResult> {
+/**
+ * Persist the draft page tree.
+ *
+ * `baseUpdatedAt` is the `updatedAt` the client last saw for this page. When it
+ * no longer matches the row (i.e. another tab/session saved in between) the save
+ * is rejected with `conflict: true` so the UI can ask the user how to resolve it
+ * instead of silently clobbering the other change. Pass `null` to force-write.
+ */
+export async function savePage({
+  siteId,
+  nodes,
+  baseUpdatedAt
+}: {
+  siteId?: string
+  nodes: unknown
+  baseUpdatedAt?: string | null
+}): Promise<SavePageResult> {
   try {
     const user = await requireUser()
 
@@ -26,16 +44,22 @@ export async function savePage({ siteId, nodes }: { siteId?: string; nodes: unkn
 
     const existing = await prisma.page.findFirst({
       where: { siteId: site.id, path: '/' },
-      select: { id: true }
+      select: { id: true, updatedAt: true }
     })
 
-    if (existing) {
-      await prisma.page.update({ where: { id: existing.id }, data: { data: parsedNodes.data } })
-    } else {
-      await prisma.page.create({ data: { siteId: site.id, path: '/', data: parsedNodes.data } })
+    if (existing && baseUpdatedAt && existing.updatedAt.toISOString() !== baseUpdatedAt) {
+      return {
+        ok: false,
+        conflict: true,
+        error: 'This draft was saved from another tab or session.'
+      }
     }
 
-    return { ok: true, siteId: site.id }
+    const updated = existing
+      ? await prisma.page.update({ where: { id: existing.id }, data: { data: parsedNodes.data } })
+      : await prisma.page.create({ data: { siteId: site.id, path: '/', data: parsedNodes.data } })
+
+    return { ok: true, siteId: site.id, updatedAt: updated.updatedAt.toISOString() }
   } catch (error) {
     logger.error('save_page_failed', { error: String(error) })
     return { ok: false, error: 'Could not save your changes' }

@@ -7,7 +7,7 @@ import { nodeTreeSchema, type BuilderNode } from '@/components/builder/types'
 import { Logo } from '@/components/brand/Logo'
 import { ButtonLink } from '@/components/ui/Button'
 
-export const metadata: Metadata = { title: 'Preview' }
+export const metadata: Metadata = { title: 'Preview', robots: { index: false, follow: false } }
 
 export default async function PreviewPage({ searchParams }: { searchParams: Promise<{ site?: string }> }) {
   const { site: siteId } = await searchParams

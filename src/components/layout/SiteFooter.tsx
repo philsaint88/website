@@ -33,7 +33,7 @@ export function SiteFooter() {
         </div>
         {groups.map((group) => (
           <div key={group.title} className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">{group.title}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">{group.title}</p>
             <ul className="space-y-2 text-sm">
               {group.links.map((link) => (
                 <li key={link.href}>
@@ -47,7 +47,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-white/5 py-6">
-        <p className="container text-xs text-slate-500">
+        <p className="container text-xs text-slate-400">
           © {new Date().getFullYear()} Foundry. Crafted with Next.js, Prisma and Stripe.
         </p>
       </div>

@@ -3,7 +3,11 @@ import type { Metadata } from 'next'
 import { AuthShell } from '@/components/layout/AuthShell'
 import { SignUpForm } from './SignUpForm'
 
-export const metadata: Metadata = { title: 'Create your account' }
+export const metadata: Metadata = {
+  title: 'Create your account',
+  description: 'Create a free Foundry account and start building your first site in minutes.',
+  alternates: { canonical: '/signup' }
+}
 
 export default function SignUpPage() {
   return (

@@ -103,9 +103,16 @@ Key flows:
 - Sign up (`/signup`) — Create an account, triggers a verification email.
 - Verify email (`/verify-email?token=...`) — Confirms the account.
 - Sign in (`/signin`) — Credentials login.
-- Dashboard (`/dashboard`) — Shows current plan, sites list, and Stripe checkout buttons.
-- Builder (`/builder`) — Drag items from Palette to Canvas, live preview saved server‑side.
+- Dashboard (`/dashboard`) — Shows current plan, sites list, publish status, and Stripe checkout buttons.
+- Builder (`/builder`) — Drag items from Palette to Canvas, live preview saved server‑side, plus a History sidebar and Publish / Re‑publish / Unpublish controls.
 - Preview (`/preview?site=...`) — Visual preview of a site’s node tree.
+- Published site (`/[slug]`) — Public, read‑only rendering of the latest published snapshot (ISR, `revalidate = 60`). Reserved slugs are excluded via `src/lib/slug.ts`.
+
+Publishing model:
+- `publishSite` snapshots every page into an immutable `SiteVersion`, flips `Site.published`, and assigns a shareable unique `Site.slug` (`src/app/builder/actions.ts`).
+- Draft edits do not affect the live site until the next publish; each publish increments the version number and the builder can "restore previous version" via `restoreVersion`.
+- `unpublishSite` is immediate — the `/[slug]` route returns 404 once unpublished.
+- Publish/unpublish call `revalidatePath` so changes appear without waiting for the ISR window.
 
 Server‑side authentication example (Server Component):
 ```ts
@@ -143,13 +150,23 @@ Next.js 16 proxy guard:
 ## Features
 
 - Drag‑and‑drop builder with live preview (Canvas, Palette, Preview components)
+- Publish pipeline: immutable version snapshots, shareable `/[slug]` URLs with ISR, version history and restore
+- Image uploads: the builder uploads to `POST /api/uploads` (validated on the client and server, magic‑byte checked) and stores an `Asset` record
 - Authentication with NextAuth v5 beta (credentials, JWT sessions)
 - Email verification and password reset flows (via `nodemailer`)
-- Subscription plans and Stripe Checkout integration
+- Subscription plans and Stripe Checkout integration, with an idempotent webhook that tracks the full subscription lifecycle
+- Plan‑based feature gating (the builder palette reads the user's active plan features)
 - Prisma ORM with simple, extensible models
 - Tailwind CSS UI with modern styles
 - TypeScript, ESLint 9 flat config, Vitest unit tests, Playwright E2E tests
 - Path alias support with `@/*`
+
+## Billing
+
+- Checkout is created in `src/app/api/stripe/create-checkout-session/route.ts`; it reuses the stored Stripe customer when present and carries `planId`/`userId` in session and subscription metadata.
+- The webhook at `src/app/api/webhooks/stripe/route.ts` verifies the signature, then claims each event id in the `ProcessedWebhookEvent` table — a replay is a no‑op (unique‑constraint violation), and a failed handler releases the claim so Stripe retries.
+- Handled events: `checkout.session.completed` (activate + store `stripeCustomerId`/`stripeSubscriptionId`), `customer.subscription.updated` (status + `currentPeriodEnd`), `customer.subscription.deleted` (→ `canceled`), `invoice.payment_failed` (→ `past_due`).
+- Access checks live in `src/lib/billing.ts` (`isSubscriptionActive`, `getUserAllowedFeatures`); a lapsed period falls back to the free feature set.
 
 ## Configuration
 
@@ -176,6 +193,7 @@ STRIPE_WEBHOOK_SECRET="whsec_..."
 
 Notes:
 - Environment: `AUTH_SECRET` and `DATABASE_URL` are validated at boot (`src/lib/env.ts`). The app refuses to start and names the offending variable if either is missing or invalid.
+- Uploads: images are written to `public/uploads` by default and served at `/uploads/<key>`. Set `UPLOAD_DIR` to relocate them; that directory must still be reachable at `/uploads`. `POST /api/uploads` requires a session, enforces a 5 MB cap and a PNG/JPEG/WEBP/GIF allow‑list (client and server), and verifies the file's magic bytes before storing an `Asset` row. Swap the driver in `src/lib/storage.ts` for S3‑compatible object storage when running multiple instances.
 - Prisma: Migrations are committed under `prisma/migrations/`. After changing the schema, create a migration with `npm run prisma:migrate` (development); apply the committed set with `npm run prisma:deploy` (CI / production), then run `npx prisma generate`.
 - NextAuth v5 beta: Root config is in `src/auth.ts`, which exports `{ handlers, auth, signIn, signOut }`. API route at `src/app/api/auth/[...nextauth]/route.ts` re‑exports `handlers`.
 - Proxy in Next 16: `src/proxy.ts` exports the `proxy` handler and `config.matcher` for protected paths. Adjust the matcher there as needed.

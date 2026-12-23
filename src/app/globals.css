@@ -44,6 +44,18 @@ body {
   background-clip: content-box;
 }
 
+/* Respect the user's motion preference: disable decorative animation/transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer components {
   .surface {
     @apply rounded-2xl border border-white/10 bg-white/[0.03] shadow-card backdrop-blur-xl;

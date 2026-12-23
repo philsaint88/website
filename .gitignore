@@ -8,6 +8,7 @@ build/
 test-results/
 playwright-report/
 blob-report/
+public/uploads/
 .vscode/
 .DS_Store
 Thumbs.db

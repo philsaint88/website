@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/layout/AppHeader'
 import { ButtonLink } from '@/components/ui/Button'
 import { isSubscriptionActive } from '@/lib/billing'
 
-export const metadata: Metadata = { title: 'Dashboard' }
+export const metadata: Metadata = { title: 'Dashboard', robots: { index: false, follow: false } }
 
 function money(cents: number) {
   return `$${(cents / 100).toFixed(0)}`

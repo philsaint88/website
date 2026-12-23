@@ -25,6 +25,7 @@ model User {
   accounts       Account[]
   sessions       Session[]
   sites          Site[]
+  assets         Asset[]
   subscription   UserSubscription?
   passwordResetTokens PasswordResetToken[]
 }
@@ -140,6 +141,20 @@ model ProcessedWebhookEvent {
   id          String   @id
   type        String
   processedAt DateTime @default(now())
+}
+
+/// An uploaded file (image) owned by a user. `key` is the opaque storage key and
+/// `url` is the public path served by the app.
+model Asset {
+  id        String   @id @default(cuid())
+  ownerId   String
+  key       String   @unique
+  url       String
+  mimeType  String
+  size      Int
+  createdAt DateTime @default(now())
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  @@index([ownerId])
 }
 
 model Template {
