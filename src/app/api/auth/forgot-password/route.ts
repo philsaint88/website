@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
+import { requestIdFromHeaders } from '@/lib/request-id'
 import { forgotPasswordSchema } from '@/lib/validation'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { sendPasswordResetEmail } from '@/lib/mail'
 import { appUrl } from '@/lib/env'
 
 export async function POST(req: Request) {
+  const requestId = requestIdFromHeaders(req.headers)
   const limit = rateLimit(`forgot:${clientIp(req)}`, 5, 60_000)
   if (!limit.ok) {
     return NextResponse.json(
@@ -37,14 +39,14 @@ export async function POST(req: Request) {
       try {
         await sendPasswordResetEmail(email, `${appUrl()}/reset-password?token=${token}`)
       } catch (mailError) {
-        logger.error('password_reset_email_failed', { email, error: String(mailError) })
+        logger.error('password_reset_email_failed', { requestId, email, error: mailError })
       }
     }
 
     // Always the same response, whether or not the account exists.
     return NextResponse.json({ ok: true })
   } catch (error) {
-    logger.error('forgot_password_failed', { error: String(error) })
+    logger.error('forgot_password_failed', { requestId, error })
     return NextResponse.json({ error: 'Internal error' }, { status: 500 })
   }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import { BuilderClient } from './BuilderClient'
 import { prisma } from '@/lib/prisma'
@@ -6,6 +7,7 @@ import { getCurrentUser, getOwnedSite } from '@/lib/authz'
 import { getUserAllowedFeatures } from '@/lib/billing'
 import { nodeTreeSchema, type BuilderNode } from '@/components/builder/types'
 import { logger } from '@/lib/logger'
+import { REQUEST_ID_HEADER } from '@/lib/request-id'
 import { AppHeader } from '@/components/layout/AppHeader'
 
 export const metadata: Metadata = { title: 'Builder', robots: { index: false, follow: false } }
@@ -16,6 +18,7 @@ export default async function BuilderPage({
   searchParams: Promise<{ site?: string }>
 }) {
   const { site: siteId } = await searchParams
+  const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? undefined
 
   const user = await getCurrentUser()
   if (!user) redirect('/signin')
@@ -36,6 +39,7 @@ export default async function BuilderPage({
     const parsed = nodeTreeSchema.safeParse(page?.data)
     if (page && !parsed.success) {
       logger.warn('builder_page_data_invalid', {
+        requestId,
         siteId: owned.id,
         issues: parsed.error.issues.length
       })

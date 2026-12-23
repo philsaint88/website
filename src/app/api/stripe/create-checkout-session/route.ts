@@ -4,10 +4,13 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
 import { checkoutSchema } from '@/lib/validation'
 import { logger } from '@/lib/logger'
+import { recordMetric } from '@/lib/metrics'
+import { requestIdFromHeaders } from '@/lib/request-id'
 import { appUrl, env } from '@/lib/env'
 
 export async function POST(req: Request) {
   const url = appUrl()
+  const requestId = requestIdFromHeaders(req.headers)
 
   const user = await getCurrentUser()
   if (!user) return NextResponse.redirect(new URL('/signin', url))
@@ -20,7 +23,12 @@ export async function POST(req: Request) {
   if (!plan) return NextResponse.redirect(new URL('/dashboard?error=invalid-plan', url))
 
   if (!env.STRIPE_SECRET_KEY) {
-    logger.error('checkout_missing_stripe_key', { planId: plan.id })
+    recordMetric('checkout', 'failure', {
+      requestId,
+      planId: plan.id,
+      reason: 'missing_stripe_key'
+    })
+    logger.error('checkout_missing_stripe_key', { requestId, planId: plan.id })
     return NextResponse.redirect(new URL('/dashboard?error=checkout', url))
   }
 
@@ -50,9 +58,11 @@ export async function POST(req: Request) {
       metadata: { planId: plan.id, userId: user.id },
       subscription_data: { metadata: { planId: plan.id, userId: user.id } }
     })
+    recordMetric('checkout', 'success', { requestId, planId: plan.id, userId: user.id })
     return NextResponse.redirect(checkout.url || url)
   } catch (error) {
-    logger.error('checkout_failed', { planId: plan.id, error: String(error) })
+    recordMetric('checkout', 'failure', { requestId, planId: plan.id })
+    logger.error('checkout_failed', { requestId, planId: plan.id, error })
     return NextResponse.redirect(new URL('/dashboard?error=checkout', url))
   }
 }

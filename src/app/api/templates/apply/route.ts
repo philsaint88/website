@@ -4,10 +4,12 @@ import { getCurrentUser } from '@/lib/authz'
 import { templateApplySchema } from '@/lib/validation'
 import { nodeTreeSchema } from '@/components/builder/types'
 import { logger } from '@/lib/logger'
+import { requestIdFromHeaders } from '@/lib/request-id'
 import { appUrl } from '@/lib/env'
 
 export async function POST(req: Request) {
   const url = appUrl()
+  const requestId = requestIdFromHeaders(req.headers)
 
   const user = await getCurrentUser()
   if (!user) return NextResponse.redirect(new URL('/signin', url))
@@ -21,7 +23,7 @@ export async function POST(req: Request) {
 
   const nodes = nodeTreeSchema.safeParse(template.data)
   if (!nodes.success) {
-    logger.error('template_data_invalid', { templateId: template.id })
+    logger.error('template_data_invalid', { requestId, templateId: template.id })
     return NextResponse.redirect(new URL('/templates?error=invalid-template', url))
   }
 

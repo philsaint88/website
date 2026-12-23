@@ -3,9 +3,11 @@ import Stripe from 'stripe'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
+import { requestIdFromHeaders } from '@/lib/request-id'
 import { env } from '@/lib/env'
 
 export async function POST(req: NextRequest) {
+  const requestId = requestIdFromHeaders(req.headers)
   const sig = req.headers.get('stripe-signature') || ''
   const buf = await req.text()
   const stripe = new Stripe(env.STRIPE_SECRET_KEY || '')
@@ -13,7 +15,7 @@ export async function POST(req: NextRequest) {
   try {
     event = stripe.webhooks.constructEvent(buf, sig, env.STRIPE_WEBHOOK_SECRET || '')
   } catch (error) {
-    logger.error('stripe_webhook_invalid_signature', { error: String(error) })
+    logger.error('stripe_webhook_invalid_signature', { requestId, error })
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
   }
 
@@ -23,26 +25,28 @@ export async function POST(req: NextRequest) {
     await prisma.processedWebhookEvent.create({ data: { id: event.id, type: event.type } })
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      logger.info('stripe_webhook_duplicate', { eventId: event.id, type: event.type })
+      logger.info('stripe_webhook_duplicate', { requestId, eventId: event.id, type: event.type })
       return NextResponse.json({ received: true, duplicate: true })
     }
-    logger.error('stripe_webhook_claim_failed', { eventId: event.id, error: String(error) })
+    logger.error('stripe_webhook_claim_failed', { requestId, eventId: event.id, error })
     return NextResponse.json({ error: 'Could not process event' }, { status: 500 })
   }
 
   try {
-    await handleEvent(event)
+    await handleEvent(event, requestId)
   } catch (error) {
     logger.error('stripe_webhook_failed', {
+      requestId,
       eventId: event.id,
       type: event.type,
-      error: String(error)
+      error
     })
     // Release the claim so Stripe's retry can reprocess this event.
     await prisma.processedWebhookEvent.delete({ where: { id: event.id } }).catch((releaseError) =>
       logger.warn('stripe_webhook_claim_release_failed', {
+        requestId,
         eventId: event.id,
-        error: String(releaseError)
+        error: releaseError
       })
     )
     return NextResponse.json({ error: 'Handler failed' }, { status: 500 })
@@ -51,7 +55,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ received: true })
 }
 
-async function handleEvent(event: Stripe.Event): Promise<void> {
+async function handleEvent(event: Stripe.Event, requestId?: string): Promise<void> {
   switch (event.type) {
     case 'checkout.session.completed':
       await applyCheckoutSession(event.data.object as Stripe.Checkout.Session)
@@ -66,7 +70,7 @@ async function handleEvent(event: Stripe.Event): Promise<void> {
       await applyInvoiceFailure(event.data.object as Stripe.Invoice)
       break
     default:
-      logger.info('stripe_webhook_unhandled', { type: event.type })
+      logger.info('stripe_webhook_unhandled', { requestId, type: event.type })
   }
 }
 

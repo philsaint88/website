@@ -279,8 +279,23 @@ Current webhook handles only `checkout.session.completed`.
 
 **Acceptance criteria**
 
-- [ ] A production error surfaces in the tracker with a request ID and stack.
-- [ ] Key business events are countable from logs/metrics.
+- [x] A production error surfaces in the tracker with a request ID and stack.
+- [x] Key business events are countable from logs/metrics.
+
+> **Implemented — log-based (no pino, no Sentry).** The tracker is the log
+> stream. `src/lib/logger.ts` emits one JSON line per event
+> (`{ level, time, event, …meta }`) and flattens `Error` values to
+> `name`/`message`/`stack`, so an error carries its stack. `src/proxy.ts`
+> guarantees an `x-request-id` on every matched request (reusing an inbound value
+> or minting one), forwards it onto the request and echoes it on the response;
+> handlers read it with `requestIdFromHeaders` (`src/lib/request-id.ts`) and put
+> it on their log lines — so a production error surfaces with both a request ID
+> and a stack. Business events are countable through `recordMetric`
+> (`src/lib/metrics.ts`), which emits a single `metric` line
+> (`{ metric: signup|publish|checkout, outcome: success|failure }`) from the
+> register route, the publish action and the Stripe checkout route. `pino` and
+> `Sentry` were intentionally dropped: logging stays dependency-free and the log
+> stream is the tracker.
 
 ---
 

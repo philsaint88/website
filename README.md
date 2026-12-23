@@ -172,6 +172,7 @@ Next.js 16 proxy guard:
 - Prisma ORM with simple, extensible models
 - Tailwind CSS UI with modern styles
 - TypeScript, ESLint 9 flat config, Vitest unit tests, Playwright E2E tests
+- Observability: structured JSON logs with per-request ids and countable business metrics (signup / publish / checkout)
 - Path alias support with `@/*`
 
 ## Billing
@@ -180,6 +181,14 @@ Next.js 16 proxy guard:
 - The webhook at `src/app/api/webhooks/stripe/route.ts` verifies the signature, then claims each event id in the `ProcessedWebhookEvent` table — a replay is a no‑op (unique‑constraint violation), and a failed handler releases the claim so Stripe retries.
 - Handled events: `checkout.session.completed` (activate + store `stripeCustomerId`/`stripeSubscriptionId`), `customer.subscription.updated` (status + `currentPeriodEnd`), `customer.subscription.deleted` (→ `canceled`), `invoice.payment_failed` (→ `past_due`).
 - Access checks live in `src/lib/billing.ts` (`isSubscriptionActive`, `getUserAllowedFeatures`); a lapsed period falls back to the free feature set.
+
+## Observability
+
+Error tracking is **log-based** — there is no external tracker; the log stream is the source of truth.
+
+- **Structured logging** — `src/lib/logger.ts` emits one JSON line per event (`{ level, time, event, …meta }`). `event` is a stable `snake_case` name and `Error` values are flattened to `name`/`message`/`stack`. Point your log drain at stdout/stderr and query by `event`.
+- **Request ids** — `src/proxy.ts` guarantees an `x-request-id` on every matched request (reusing an inbound value or minting one), forwards it onto the request and echoes it back on the response. Handlers read it with `requestIdFromHeaders` (`src/lib/request-id.ts`) and attach it to their log lines, so a single failed webhook or checkout can be traced end to end.
+- **Business metrics** — `recordMetric` (`src/lib/metrics.ts`) emits a countable `{"event":"metric","metric":"signup|publish|checkout","outcome":"success|failure"}` line. The register route, the publish action and the Stripe checkout route all call it, so each event's success rate is a log query.
 
 ## Configuration
 

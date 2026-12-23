@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
+import { logger } from '@/lib/logger'
 
 export default function Error({
   error,
@@ -10,7 +11,8 @@ export default function Error({
   reset: () => void
 }) {
   useEffect(() => {
-    console.error('route_error', { message: error.message, digest: error.digest })
+    // Structured so the message, digest and stack reach the log stream.
+    logger.error('route_error', { digest: error.digest, error })
   }, [error])
 
   return (

@@ -1,10 +1,13 @@
 'use server'
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import { prisma } from '@/lib/prisma'
 import { requireUser, getOwnedSite } from '@/lib/authz'
 import { nodeTreeSchema, siteSnapshotSchema, type BuilderNode } from '@/components/builder/types'
 import { generateUniqueSiteSlug } from '@/lib/slug'
 import { logger } from '@/lib/logger'
+import { recordMetric } from '@/lib/metrics'
+import { REQUEST_ID_HEADER } from '@/lib/request-id'
 
 export type SavePageResult =
   { ok: true; siteId: string; updatedAt: string } | { ok: false; error: string; conflict?: boolean }
@@ -26,6 +29,7 @@ export async function savePage({
   nodes: unknown
   baseUpdatedAt?: string | null
 }): Promise<SavePageResult> {
+  const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? undefined
   try {
     const user = await requireUser()
 
@@ -60,7 +64,7 @@ export async function savePage({
 
     return { ok: true, siteId: site.id, updatedAt: updated.updatedAt.toISOString() }
   } catch (error) {
-    logger.error('save_page_failed', { error: String(error) })
+    logger.error('save_page_failed', { requestId, error })
     return { ok: false, error: 'Could not save your changes' }
   }
 }
@@ -73,6 +77,7 @@ export type PublishResult = { ok: true; slug: string } | { ok: false; error: str
  * public route until the next publish.
  */
 export async function publishSite({ siteId }: { siteId: string }): Promise<PublishResult> {
+  const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? undefined
   try {
     const user = await requireUser()
     const site = await getOwnedSite(siteId, user.id)
@@ -88,7 +93,12 @@ export async function publishSite({ siteId }: { siteId: string }): Promise<Publi
     for (const page of pages) {
       const parsed = nodeTreeSchema.safeParse(page.data)
       if (!parsed.success) {
-        logger.warn('publish_invalid_page_data', { siteId: site.id, path: page.path })
+        recordMetric('publish', 'failure', {
+          requestId,
+          siteId: site.id,
+          reason: 'invalid_content'
+        })
+        logger.warn('publish_invalid_page_data', { requestId, siteId: site.id, path: page.path })
         return { ok: false, error: 'This site has invalid content and cannot be published' }
       }
       snapshotPages.push({ path: page.path, nodes: parsed.data })
@@ -115,9 +125,11 @@ export async function publishSite({ siteId }: { siteId: string }): Promise<Publi
 
     revalidatePath(`/${slug}`)
     revalidatePath('/dashboard')
+    recordMetric('publish', 'success', { requestId, siteId: site.id, slug })
     return { ok: true, slug }
   } catch (error) {
-    logger.error('publish_site_failed', { siteId, error: String(error) })
+    recordMetric('publish', 'failure', { requestId, siteId, reason: 'error' })
+    logger.error('publish_site_failed', { requestId, siteId, error })
     return { ok: false, error: 'Could not publish your site' }
   }
 }
@@ -126,6 +138,7 @@ export type UnpublishResult = { ok: true } | { ok: false; error: string }
 
 /** Remove public access immediately; the version history is kept. */
 export async function unpublishSite({ siteId }: { siteId: string }): Promise<UnpublishResult> {
+  const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? undefined
   try {
     const user = await requireUser()
     const site = await getOwnedSite(siteId, user.id)
@@ -136,7 +149,7 @@ export async function unpublishSite({ siteId }: { siteId: string }): Promise<Unp
     revalidatePath('/dashboard')
     return { ok: true }
   } catch (error) {
-    logger.error('unpublish_site_failed', { siteId, error: String(error) })
+    logger.error('unpublish_site_failed', { requestId, siteId, error })
     return { ok: false, error: 'Could not unpublish your site' }
   }
 }
@@ -154,6 +167,7 @@ export async function restoreVersion({
   siteId: string
   versionId: string
 }): Promise<RestoreVersionResult> {
+  const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? undefined
   try {
     const user = await requireUser()
     const site = await getOwnedSite(siteId, user.id)
@@ -179,7 +193,7 @@ export async function restoreVersion({
 
     return { ok: true, nodes: root.nodes }
   } catch (error) {
-    logger.error('restore_version_failed', { siteId, versionId, error: String(error) })
+    logger.error('restore_version_failed', { requestId, siteId, versionId, error })
     return { ok: false, error: 'Could not restore that version' }
   }
 }

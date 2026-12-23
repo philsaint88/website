@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server'
 import { requireUser, AuthzError, type SessionUser } from '@/lib/authz'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
+import { requestIdFromHeaders } from '@/lib/request-id'
 import { rateLimit } from '@/lib/rate-limit'
 import { uploadSchema, MAX_UPLOAD_BYTES } from '@/lib/validation'
 import { saveUpload, detectImageMime } from '@/lib/storage'
 
 export async function POST(req: Request) {
+  const requestId = requestIdFromHeaders(req.headers)
   let user: SessionUser
   try {
     user = await requireUser()
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
     })
     return NextResponse.json({ ok: true, asset: { id: asset.id, url: asset.url } })
   } catch (error) {
-    logger.error('upload_failed', { userId: user.id, error: String(error) })
+    logger.error('upload_failed', { requestId, userId: user.id, error })
     return NextResponse.json({ error: 'Could not store the upload.' }, { status: 500 })
   }
 }
