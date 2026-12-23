@@ -16,7 +16,11 @@ function getTransporter(): Transporter | null {
   return transporter
 }
 
-export async function sendMail(options: { to: string; subject: string; text: string }): Promise<void> {
+export async function sendMail(options: {
+  to: string
+  subject: string
+  text: string
+}): Promise<void> {
   const client = getTransporter()
   if (!client) throw new Error('SMTP is not configured (SMTP_HOST is missing)')
   await client.sendMail({
@@ -32,5 +36,9 @@ export function sendVerificationEmail(email: string, url: string): Promise<void>
 }
 
 export function sendPasswordResetEmail(email: string, url: string): Promise<void> {
-  return sendMail({ to: email, subject: 'Reset your password', text: `Reset your password: ${url}` })
+  return sendMail({
+    to: email,
+    subject: 'Reset your password',
+    text: `Reset your password: ${url}`
+  })
 }

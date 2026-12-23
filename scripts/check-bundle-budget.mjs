@@ -107,7 +107,8 @@ for (const [route, budgetKb] of Object.entries(BUDGETS_KB)) {
   const actualKb = kb(total)
   const over = actualKb > budgetKb
   if (over) failures.push(`${route} is ${actualKb} kB gzipped, over its ${budgetKb} kB budget`)
-  if (missing > 0) failures.push(`${route}: ${missing} chunk(s) listed in the manifest were not found on disk`)
+  if (missing > 0)
+    failures.push(`${route}: ${missing} chunk(s) listed in the manifest were not found on disk`)
 
   rows.push({ route, actualKb, budgetKb, over, files: chunks.size })
 }

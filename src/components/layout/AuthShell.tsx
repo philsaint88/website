@@ -33,8 +33,19 @@ export function AuthShell({
           <ul className="mt-8 space-y-3 text-sm text-slate-300">
             {highlights.map((h) => (
               <li key={h} className="flex items-center gap-3">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 text-indigo-300" fill="none" aria-hidden="true">
-                  <path d="M5 12.5l4 4 10-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 text-indigo-300"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 12.5l4 4 10-10"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
                 {h}
               </li>

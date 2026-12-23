@@ -24,7 +24,10 @@ export default function SignInPage() {
       footer={
         <>
           New here?{' '}
-          <Link href="/signup" className="font-medium text-indigo-300 transition hover:text-indigo-200">
+          <Link
+            href="/signup"
+            className="font-medium text-indigo-300 transition hover:text-indigo-200"
+          >
             Create an account
           </Link>
         </>
@@ -35,18 +38,35 @@ export default function SignInPage() {
           <label htmlFor="email" className="block text-sm text-slate-300">
             Email
           </label>
-          <input id="email" name="email" type="email" required placeholder="you@example.com" className="field" />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            placeholder="you@example.com"
+            className="field"
+          />
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor="password" className="block text-sm text-slate-300">
               Password
             </label>
-            <Link href="/reset-password" className="text-xs text-slate-400 transition hover:text-indigo-300">
+            <Link
+              href="/reset-password"
+              className="text-xs text-slate-400 transition hover:text-indigo-300"
+            >
               Forgot password?
             </Link>
           </div>
-          <input id="password" name="password" type="password" required placeholder="••••••••" className="field" />
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            placeholder="••••••••"
+            className="field"
+          />
         </div>
         <Button type="submit" className="w-full">
           Sign in

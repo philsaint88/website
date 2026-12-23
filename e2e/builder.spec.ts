@@ -31,7 +31,9 @@ test.describe('builder', () => {
 
     // It lands on the canvas and becomes the selected, keyboard-focusable block.
     const canvas = page.getByRole('region', { name: 'Canvas' })
-    await expect(canvas.getByRole('button', { name: 'Select text block', pressed: true })).toBeVisible()
+    await expect(
+      canvas.getByRole('button', { name: 'Select text block', pressed: true })
+    ).toBeVisible()
 
     // Edit its content and confirm the change is persisted (autosave).
     await page.getByLabel('Content').fill('Hello from the keyboard')
@@ -90,7 +92,9 @@ test.describe('builder', () => {
       // Session B is now stale: its save is rejected instead of clobbering A.
       await otherPage.getByRole('button', { name: 'Add Text block' }).focus()
       await otherPage.keyboard.press('Enter')
-      const conflictBanner = otherPage.getByRole('alert').filter({ hasText: 'This draft was changed' })
+      const conflictBanner = otherPage
+        .getByRole('alert')
+        .filter({ hasText: 'This draft was changed' })
       await expect(conflictBanner).toContainText('another tab or session')
       await expect(otherPage.getByRole('button', { name: 'Keep my version' })).toBeVisible()
     } finally {

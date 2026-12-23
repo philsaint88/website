@@ -25,7 +25,9 @@ import { POST as upload } from '@/app/api/uploads/route'
 
 const describeDb = hasTestDatabase ? describe : describe.skip
 
-const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d])
+const PNG_BYTES = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d
+])
 const user = { id: 'u1', email: 'owner@example.com', name: 'Owner', role: 'CUSTOMER' as const }
 
 function uploadRequest(file?: File) {
@@ -80,7 +82,9 @@ describeDb('POST /api/uploads', () => {
   it('rejects a disallowed file type', async () => {
     vi.mocked(requireUser).mockResolvedValue(user)
     const before = await prisma.asset.count()
-    const res = await upload(uploadRequest(new File(['hello'], 'notes.txt', { type: 'text/plain' })))
+    const res = await upload(
+      uploadRequest(new File(['hello'], 'notes.txt', { type: 'text/plain' }))
+    )
     expect(res.status).toBe(400)
     expect(await prisma.asset.count()).toBe(before)
   })

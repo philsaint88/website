@@ -90,7 +90,12 @@ export default async function DashboardPage() {
           </div>
           <ButtonLink href="/builder">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
             </svg>
             New site
           </ButtonLink>
@@ -136,7 +141,13 @@ export default async function DashboardPage() {
                       }
                     >
                       <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none">
-                        <path d="m5 13 4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path
+                          d="m5 13 4 4L19 7"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     </span>
                     <span className={step.done ? 'text-slate-400 line-through' : 'text-slate-100'}>
@@ -186,7 +197,9 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
-            {plans.length === 0 && <p className="text-sm text-slate-500">No plans available yet.</p>}
+            {plans.length === 0 && (
+              <p className="text-sm text-slate-500">No plans available yet.</p>
+            )}
             {plans.map((p) => {
               const current = subscription?.planId === p.id
               return (
@@ -239,12 +252,20 @@ export default async function DashboardPage() {
             <div className="surface mt-4 flex flex-col items-center gap-4 px-6 py-16 text-center">
               <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
                 <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
-                  <path d="M4 5h16v11H4zM9 19h6M12 16v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M4 5h16v11H4zM9 19h6M12 16v3"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </span>
               <div>
                 <p className="font-medium text-strong">No sites yet</p>
-                <p className="mt-1 text-sm text-slate-400">Create your first site or start from a template.</p>
+                <p className="mt-1 text-sm text-slate-400">
+                  Create your first site or start from a template.
+                </p>
               </div>
               <div className="flex gap-3">
                 <ButtonLink href="/builder">Create a site</ButtonLink>
@@ -256,11 +277,20 @@ export default async function DashboardPage() {
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {sites.map((s) => (
-                <div key={s.id} className="surface group flex flex-col p-5 transition hover:-translate-y-1 hover:border-line/20">
+                <div
+                  key={s.id}
+                  className="surface group flex flex-col p-5 transition hover:-translate-y-1 hover:border-line/20"
+                >
                   <div className="flex items-start justify-between">
                     <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
                       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-                        <path d="M4 5h16v11H4zM9 19h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        <path
+                          d="M4 5h16v11H4zM9 19h6"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                     </span>
                     <span

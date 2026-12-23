@@ -28,12 +28,18 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null)
   const file = form?.get('file')
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: 'Attach an image file under the "file" field.' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'Attach an image file under the "file" field.' },
+      { status: 400 }
+    )
   }
 
   const parsed = uploadSchema.safeParse({ mimeType: file.type, size: file.size })
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid upload.' }, { status: 400 })
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? 'Invalid upload.' },
+      { status: 400 }
+    )
   }
 
   const data = Buffer.from(await file.arrayBuffer())

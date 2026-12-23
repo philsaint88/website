@@ -28,12 +28,15 @@ export function SiteFooter() {
         <div className="space-y-4">
           <Logo />
           <p className="max-w-xs text-sm leading-relaxed text-slate-400">
-            Design, build and ship beautiful marketing sites with a drag-and-drop canvas built for speed.
+            Design, build and ship beautiful marketing sites with a drag-and-drop canvas built for
+            speed.
           </p>
         </div>
         {groups.map((group) => (
           <div key={group.title} className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">{group.title}</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+              {group.title}
+            </p>
             <ul className="space-y-2 text-sm">
               {group.links.map((link) => (
                 <li key={link.href}>

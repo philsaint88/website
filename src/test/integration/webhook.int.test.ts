@@ -12,7 +12,9 @@ const secret = process.env.STRIPE_WEBHOOK_SECRET ?? 'whsec_test_secret'
 function signedRequest(payload: string, signature?: string) {
   return new NextRequest('http://localhost/api/webhooks/stripe', {
     method: 'POST',
-    headers: { 'stripe-signature': signature ?? stripe.webhooks.generateTestHeaderString({ payload, secret }) },
+    headers: {
+      'stripe-signature': signature ?? stripe.webhooks.generateTestHeaderString({ payload, secret })
+    },
     body: payload
   })
 }

@@ -54,7 +54,8 @@
   --shadow-soft: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
 
   /* Aurora backdrop */
-  --aurora: radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.2), transparent 60%),
+  --aurora:
+    radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.2), transparent 60%),
     radial-gradient(52rem 52rem at 102% -4%, rgba(217, 70, 239, 0.14), transparent 55%),
     radial-gradient(46rem 46rem at 50% 118%, rgba(56, 189, 248, 0.12), transparent 60%);
   --selection-bg: rgba(129, 140, 248, 0.35);
@@ -107,7 +108,8 @@
   --shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.9), 0 24px 50px -34px rgba(15, 23, 42, 0.35);
   --shadow-soft: 0 10px 30px -14px rgba(15, 23, 42, 0.25);
 
-  --aurora: radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.16), transparent 60%),
+  --aurora:
+    radial-gradient(60rem 60rem at 12% -12%, rgba(99, 102, 241, 0.16), transparent 60%),
     radial-gradient(52rem 52rem at 102% -4%, rgba(217, 70, 239, 0.12), transparent 55%),
     radial-gradient(46rem 46rem at 50% 118%, rgba(56, 189, 248, 0.1), transparent 60%);
   --selection-bg: rgba(99, 102, 241, 0.22);
@@ -180,7 +182,8 @@ body {
     @apply w-full rounded-xl border border-line/10 bg-surface/[0.03] px-3.5 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-indigo-400/60 focus:ring-4 focus:ring-indigo-500/15;
   }
   .grid-lines {
-    background-image: linear-gradient(rgb(var(--grid-line) / var(--grid-line-alpha)) 1px, transparent 1px),
+    background-image:
+      linear-gradient(rgb(var(--grid-line) / var(--grid-line-alpha)) 1px, transparent 1px),
       linear-gradient(90deg, rgb(var(--grid-line) / var(--grid-line-alpha)) 1px, transparent 1px);
     background-size: 44px 44px;
   }

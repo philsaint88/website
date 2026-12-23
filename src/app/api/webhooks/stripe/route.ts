@@ -33,13 +33,18 @@ export async function POST(req: NextRequest) {
   try {
     await handleEvent(event)
   } catch (error) {
-    logger.error('stripe_webhook_failed', { eventId: event.id, type: event.type, error: String(error) })
+    logger.error('stripe_webhook_failed', {
+      eventId: event.id,
+      type: event.type,
+      error: String(error)
+    })
     // Release the claim so Stripe's retry can reprocess this event.
-    await prisma.processedWebhookEvent
-      .delete({ where: { id: event.id } })
-      .catch((releaseError) =>
-        logger.warn('stripe_webhook_claim_release_failed', { eventId: event.id, error: String(releaseError) })
-      )
+    await prisma.processedWebhookEvent.delete({ where: { id: event.id } }).catch((releaseError) =>
+      logger.warn('stripe_webhook_claim_release_failed', {
+        eventId: event.id,
+        error: String(releaseError)
+      })
+    )
     return NextResponse.json({ error: 'Handler failed' }, { status: 500 })
   }
 
@@ -97,7 +102,10 @@ async function applyCheckoutSession(session: Stripe.Checkout.Session): Promise<v
   })
 }
 
-async function applySubscription(subscription: Stripe.Subscription, deleted: boolean): Promise<void> {
+async function applySubscription(
+  subscription: Stripe.Subscription,
+  deleted: boolean
+): Promise<void> {
   const stripeSubscriptionId = subscription.id
   const stripeCustomerId = stripeId(subscription.customer)
 

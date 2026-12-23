@@ -20,7 +20,9 @@ export function RequestResetForm() {
       })
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string }
-        setError(data.error && res.status < 500 ? data.error : 'Something went wrong. Please try again.')
+        setError(
+          data.error && res.status < 500 ? data.error : 'Something went wrong. Please try again.'
+        )
         return
       }
       setSent(true)
@@ -48,7 +50,14 @@ export function RequestResetForm() {
         <label htmlFor="email" className="block text-sm text-slate-300">
           Email
         </label>
-        <input id="email" name="email" type="email" required placeholder="you@example.com" className="field" />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          placeholder="you@example.com"
+          className="field"
+        />
       </div>
       {error && (
         <p className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200">

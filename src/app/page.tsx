@@ -110,14 +110,20 @@ export default function HomePage() {
                 <span className="gradient-text"> website</span> before lunch.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-400">
-                Foundry is the drag-and-drop builder for founders and makers. Design responsive pages,
-                manage subscriptions and publish in a single flow — no code required.
+                Foundry is the drag-and-drop builder for founders and makers. Design responsive
+                pages, manage subscriptions and publish in a single flow — no code required.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <ButtonLink href="/signup" size="lg">
                   Start building free
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M5 12h14M13 6l6 6-6 6"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </ButtonLink>
                 <ButtonLink href="/templates" variant="outline" size="lg">
@@ -128,7 +134,9 @@ export default function HomePage() {
                 {stats.map((s) => (
                   <div key={s.label}>
                     <dt className="text-2xl font-semibold text-strong">{s.value}</dt>
-                    <dd className="mt-1 text-xs uppercase tracking-widest text-slate-400">{s.label}</dd>
+                    <dd className="mt-1 text-xs uppercase tracking-widest text-slate-400">
+                      {s.label}
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -181,7 +189,9 @@ export default function HomePage() {
         {/* Features */}
         <section id="features" className="container scroll-mt-24 py-20">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">Why Foundry</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
+              Why Foundry
+            </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
               Everything you need to launch, nothing you don&apos;t.
             </h2>
@@ -194,7 +204,13 @@ export default function HomePage() {
               >
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-                    <path d={f.icon} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d={f.icon}
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </span>
                 <h3 className="mt-5 font-medium text-strong">{f.title}</h3>
@@ -220,11 +236,15 @@ export default function HomePage() {
         {/* Pricing */}
         <section id="pricing" className="container scroll-mt-24 py-20">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">Pricing</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-300">
+              Pricing
+            </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-strong sm:text-4xl">
               Simple plans that scale with you
             </h2>
-            <p className="mt-4 text-slate-400">Start free. Upgrade when your ideas outgrow the basics.</p>
+            <p className="mt-4 text-slate-400">
+              Start free. Upgrade when your ideas outgrow the basics.
+            </p>
           </div>
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {plans.map((p) => (
@@ -244,14 +264,27 @@ export default function HomePage() {
                 <h3 className="font-medium text-strong">{p.name}</h3>
                 <p className="mt-1 text-sm text-slate-400">{p.blurb}</p>
                 <p className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-semibold tracking-tight text-strong">{p.price}</span>
+                  <span className="text-4xl font-semibold tracking-tight text-strong">
+                    {p.price}
+                  </span>
                   <span className="text-sm text-slate-400">/mo</span>
                 </p>
                 <ul className="mt-6 space-y-3 text-sm text-slate-300">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-center gap-2.5">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4 text-indigo-300" fill="none" aria-hidden="true">
-                        <path d="M5 12.5l4 4 10-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-4 w-4 text-indigo-300"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M5 12.5l4 4 10-10"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
                       </svg>
                       {f}
                     </li>

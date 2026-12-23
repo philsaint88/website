@@ -15,7 +15,11 @@ describe('nodeTreeSchema', () => {
   })
 
   it('rejects more than 200 nodes', () => {
-    const nodes = Array.from({ length: 201 }, (_, i) => ({ id: String(i), type: 'text', props: {} }))
+    const nodes = Array.from({ length: 201 }, (_, i) => ({
+      id: String(i),
+      type: 'text',
+      props: {}
+    }))
     expect(nodeTreeSchema.safeParse(nodes).success).toBe(false)
   })
 })

@@ -5,6 +5,7 @@ Full‑stack website builder built on Next.js App Router. Create and manage simp
 ## Description
 
 This project provides:
+
 - A drag‑and‑drop builder (powered by `@dnd-kit`) with a live preview and server‑side persistence
 - Authentication with credentials (email + password), email verification, password reset, and JWT sessions
 - Subscription management and Stripe Checkout integration
@@ -13,6 +14,7 @@ This project provides:
 - Modern tooling: TypeScript, ESLint 9 flat config, Tailwind CSS, and test suites (Vitest, Playwright)
 
 Architecture highlights:
+
 - App Router with server components and route handlers
 - Prisma ORM models for users, sites, subscription plans, templates, and tokens
 - NextAuth v5 beta root config in `src/auth.ts` exporting `auth()` and HTTP handlers
@@ -22,12 +24,14 @@ Architecture highlights:
 ## Installation
 
 Prerequisites:
+
 - Node.js 18+ (recommended: Node 20+)
 - A PostgreSQL database (or any Prisma‑supported DB) reachable via `DATABASE_URL`
 - Stripe account for checkout and webhooks (optional until enabling subscriptions)
 - SMTP credentials for sending verification and password reset emails (optional until enabling email workflows)
 
 Setup:
+
 ```bash
 # 1) Install dependencies
 # NextAuth v5 beta with Next.js 16 may require legacy peer resolution
@@ -52,11 +56,14 @@ npm run dev
 ```
 
 Project scripts:
+
 - `npm run dev` — start Next.js dev server
 - `npm run build` — production build
 - `npm run start` — start production server
 - `npm run typecheck` — run TypeScript type checking
 - `npm run lint` — run ESLint (flat config)
+- `npm run format` — format the repository with Prettier
+- `npm run format:check` — verify formatting without writing (used in CI)
 - `npm run test` — run Vitest unit tests
 - `npm run test:watch` — watch mode for unit tests
 - `npm run test:coverage` — run unit tests with a V8 coverage report (enforces thresholds)
@@ -86,19 +93,21 @@ Project scripts:
   npm run test:e2e
   ```
 
-Continuous integration (`.github/workflows/ci.yml`) runs typecheck → lint → unit tests →
-migrations → integration tests → build on every pull request, plus Playwright E2E against a
+Continuous integration (`.github/workflows/ci.yml`) runs typecheck → lint → format check → unit
+tests → migrations → integration tests → build on every pull request, plus Playwright E2E against a
 seeded Postgres service container.
 
 ## Usage
 
 Start the app:
+
 ```bash
 npm run dev
 # open http://localhost:3000
 ```
 
 Key flows:
+
 - Home (`/`) — Entry point with links to sign in/up, builder, dashboard.
 - Sign up (`/signup`) — Create an account, triggers a verification email.
 - Verify email (`/verify-email?token=...`) — Confirms the account.
@@ -109,12 +118,14 @@ Key flows:
 - Published site (`/[slug]`) — Public, read‑only rendering of the latest published snapshot (ISR, `revalidate = 60`). Reserved slugs are excluded via `src/lib/slug.ts`.
 
 Publishing model:
+
 - `publishSite` snapshots every page into an immutable `SiteVersion`, flips `Site.published`, and assigns a shareable unique `Site.slug` (`src/app/builder/actions.ts`).
 - Draft edits do not affect the live site until the next publish; each publish increments the version number and the builder can "restore previous version" via `restoreVersion`.
 - `unpublishSite` is immediate — the `/[slug]` route returns 404 once unpublished.
 - Publish/unpublish call `revalidatePath` so changes appear without waiting for the ISR window.
 
 Server‑side authentication example (Server Component):
+
 ```ts
 import { auth } from '@/auth'
 import { redirect } from 'next/navigation'
@@ -127,6 +138,7 @@ export default async function ProtectedPage() {
 ```
 
 Route handler example (API):
+
 ```ts
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
@@ -144,6 +156,7 @@ export async function POST(req: Request) {
 ```
 
 Next.js 16 proxy guard:
+
 - Protected routes are enforced in `src/proxy.ts`, which exports the `proxy` handler and its `config.matcher`.
 - This ensures server‑side checks before rendering protected pages.
 
@@ -171,6 +184,7 @@ Next.js 16 proxy guard:
 ## Configuration
 
 Create `.env` and set:
+
 ```bash
 # Required: Prisma database connection
 DATABASE_URL="postgresql://user:password@host:port/dbname?schema=public"
@@ -192,6 +206,7 @@ STRIPE_WEBHOOK_SECRET="whsec_..."
 ```
 
 Notes:
+
 - Environment: `AUTH_SECRET` and `DATABASE_URL` are validated at boot (`src/lib/env.ts`). The app refuses to start and names the offending variable if either is missing or invalid.
 - Uploads: images are written to `public/uploads` by default and served at `/uploads/<key>`. Set `UPLOAD_DIR` to relocate them; that directory must still be reachable at `/uploads`. `POST /api/uploads` requires a session, enforces a 5 MB cap and a PNG/JPEG/WEBP/GIF allow‑list (client and server), and verifies the file's magic bytes before storing an `Asset` row. Swap the driver in `src/lib/storage.ts` for S3‑compatible object storage when running multiple instances.
 - Prisma: Migrations are committed under `prisma/migrations/`. After changing the schema, create a migration with `npm run prisma:migrate` (development); apply the committed set with `npm run prisma:deploy` (CI / production), then run `npx prisma generate`.
@@ -199,20 +214,29 @@ Notes:
 - Proxy in Next 16: `src/proxy.ts` exports the `proxy` handler and `config.matcher` for protected paths. Adjust the matcher there as needed.
 - TypeScript: Path alias `@/*` is defined in `tsconfig.json`. React 19 types are included.
 - Lint: ESLint v9 flat config via `eslint.config.js`; run `npm run lint`.
+- Format: Prettier via `.prettierrc.json`; run `npm run format` (or `npm run format:check`). ESLint's formatting rules are disabled with `eslint-config-prettier` so the two never fight.
 
 ## Contributing
 
 We welcome contributions:
+
 1. Fork the repository and create a feature branch (e.g., `feat/builder-improvements`).
 2. Make changes following the existing code style and patterns (TypeScript, App Router, Prisma).
 3. Run checks locally:
    - `npm run typecheck`
    - `npm run lint`
+   - `npm run format:check`
    - `npm test`
    - `npm run test:e2e` (optional, requires Playwright browsers installed)
 4. Open a pull request describing the changes and rationale.
 
+Git hooks (installed automatically by `npm install` via the `prepare` script):
+
+- `pre-commit` runs `lint-staged`, which formats and lint-fixes staged files (Prettier + `eslint --fix`), so commits are always formatted.
+- `commit-msg` runs `commitlint`, enforcing [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat: add X`, `fix: correct Y`).
+
 Guidelines:
+
 - Keep components and server logic small, well‑named, and typed.
 - Follow security best practices (do not log secrets, use env vars).
 - Update README and relevant docs for new features.
@@ -220,4 +244,3 @@ Guidelines:
 ## License
 
 No license file is present; the project is currently unlicensed for redistribution. If you intend to open‑source, add a `LICENSE` file (e.g., MIT) and update this section accordingly.
-

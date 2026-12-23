@@ -19,7 +19,10 @@ export default function DashboardLoading() {
         <div className="h-5 w-40 animate-pulse rounded bg-surface/5" />
         <div className="grid gap-4 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-40 animate-pulse rounded-2xl border border-line/5 bg-surface/[0.02]" />
+            <div
+              key={i}
+              className="h-40 animate-pulse rounded-2xl border border-line/5 bg-surface/[0.02]"
+            />
           ))}
         </div>
       </div>

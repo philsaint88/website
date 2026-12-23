@@ -7,8 +7,7 @@ import { generateUniqueSiteSlug } from '@/lib/slug'
 import { logger } from '@/lib/logger'
 
 export type SavePageResult =
-  | { ok: true; siteId: string; updatedAt: string }
-  | { ok: false; error: string; conflict?: boolean }
+  { ok: true; siteId: string; updatedAt: string } | { ok: false; error: string; conflict?: boolean }
 
 /**
  * Persist the draft page tree.

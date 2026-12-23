@@ -26,7 +26,9 @@ export function SignUpForm() {
       })
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string }
-        setError(data.error && res.status < 500 ? data.error : 'Something went wrong. Please try again.')
+        setError(
+          data.error && res.status < 500 ? data.error : 'Something went wrong. Please try again.'
+        )
         setStatus('idle')
         return
       }
@@ -42,12 +44,19 @@ export function SignUpForm() {
       <div className="surface space-y-3 p-6 text-sm">
         <span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/20">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-            <path d="M5 12.5l4 4 10-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M5 12.5l4 4 10-10"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </span>
         <p className="font-medium text-strong">Check your inbox</p>
         <p className="text-slate-400">
-          We sent a verification link to your email. Confirm your address, then sign in to start building.
+          We sent a verification link to your email. Confirm your address, then sign in to start
+          building.
         </p>
       </div>
     )
@@ -59,7 +68,14 @@ export function SignUpForm() {
         <label htmlFor="name" className="block text-sm text-slate-300">
           Name
         </label>
-        <input id="name" name="name" type="text" placeholder="Ada Lovelace" autoComplete="name" className="field" />
+        <input
+          id="name"
+          name="name"
+          type="text"
+          placeholder="Ada Lovelace"
+          autoComplete="name"
+          className="field"
+        />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="email" className="block text-sm text-slate-300">

@@ -27,12 +27,18 @@ const getPublishedSite = cache(async (slug: string) => {
     select: { snapshot: true }
   })
   const parsed = siteSnapshotSchema.safeParse(version?.snapshot)
-  const nodes = parsed.success ? (parsed.data.pages.find((page) => page.path === '/')?.nodes ?? []) : []
+  const nodes = parsed.success
+    ? (parsed.data.pages.find((page) => page.path === '/')?.nodes ?? [])
+    : []
 
   return { site, nodes }
 })
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
   const { slug } = await params
   const data = await getPublishedSite(slug)
   if (!data) return { title: 'Site not found', robots: { index: false, follow: false } }

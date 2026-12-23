@@ -1,34 +1,49 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import clsx from 'clsx'
 import { THEME_COLORS, THEME_STORAGE_KEY } from './theme'
 
 type Theme = 'dark' | 'light'
 
+// The inline script in the root layout has already applied the persisted theme
+// before paint. `useSyncExternalStore` reads that back after hydration (server
+// snapshot is the dark default) without a setState-in-effect cascading render.
+const themeListeners = new Set<() => void>()
+
+function subscribeToTheme(onChange: () => void) {
+  themeListeners.add(onChange)
+  return () => {
+    themeListeners.delete(onChange)
+  }
+}
+
+function readTheme(): Theme {
+  return document.documentElement.classList.contains('light') ? 'light' : 'dark'
+}
+
+function readServerTheme(): Theme {
+  return 'dark'
+}
+
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme>('dark')
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, readServerTheme)
 
-  // The inline script in the root layout has already applied the persisted
-  // theme; read it back after hydration instead of guessing during render.
-  useEffect(() => {
-    setTheme(document.documentElement.classList.contains('light') ? 'light' : 'dark')
-  }, [])
+  const toggle = useCallback(() => {
+    const next: Theme = readTheme() === 'light' ? 'dark' : 'light'
 
-  const next: Theme = theme === 'light' ? 'dark' : 'light'
-  const label = `Switch to ${next} theme`
-
-  function toggle() {
-    setTheme(next)
     document.documentElement.classList.toggle('light', next === 'light')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[next])
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch (error) {
       /* Storage can be unavailable (private browsing): the session still switches. */
     }
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', THEME_COLORS[next])
-  }
+
+    themeListeners.forEach((notify) => notify())
+  }, [])
+
+  const next: Theme = theme === 'light' ? 'dark' : 'light'
+  const label = `Switch to ${next} theme`
 
   return (
     <button

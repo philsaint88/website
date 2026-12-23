@@ -1,0 +1,24 @@
+# Build output
+.next
+out
+dist
+build
+
+# Dependencies
+node_modules
+
+# Generated / vendored
+package-lock.json
+prisma/migrations
+
+# Test & tooling artifacts
+coverage
+playwright-report
+test-results
+blob-report
+.lighthouseci
+public/uploads
+
+# Editor / OS
+.vscode
+.DS_Store

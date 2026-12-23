@@ -31,11 +31,18 @@ export function BuilderCanvas({
         <div className="flex h-full min-h-[21rem] flex-col items-center justify-center gap-2 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface/5 text-slate-500 ring-1 ring-inset ring-line/10">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
             </svg>
           </span>
           <p className="text-sm font-medium text-slate-300">Drop blocks here</p>
-          <p className="text-xs text-slate-500">Drag an element from the palette to start building.</p>
+          <p className="text-xs text-slate-500">
+            Drag an element from the palette to start building.
+          </p>
         </div>
       ) : (
         nodes.map((node) => {
@@ -73,7 +80,12 @@ export function BuilderCanvas({
                 className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-lg border border-line/10 bg-ink-900/80 text-slate-400 opacity-0 transition hover:border-rose-400/40 hover:text-rose-300 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 group-hover:opacity-100"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  <path
+                    d="M6 6l12 12M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
                 </svg>
               </button>
             </div>

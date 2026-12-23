@@ -13,7 +13,9 @@ export function AppHeader({ email }: { email?: string | null }) {
         </div>
         <div className="flex items-center gap-3">
           {email && (
-            <span className="hidden max-w-[16rem] truncate text-sm text-slate-400 md:inline">{email}</span>
+            <span className="hidden max-w-[16rem] truncate text-sm text-slate-400 md:inline">
+              {email}
+            </span>
           )}
           <form
             action={async () => {

@@ -28,7 +28,10 @@ export default async function TemplatesPage() {
 
   const user = await prisma.user.findUnique({ where: { email: session.user.email } })
   const sub = user
-    ? await prisma.userSubscription.findUnique({ where: { userId: user.id }, include: { plan: true } })
+    ? await prisma.userSubscription.findUnique({
+        where: { userId: user.id },
+        include: { plan: true }
+      })
     : null
   const planName = sub?.plan.name || 'Basic'
   const templates = await prisma.template.findMany({
@@ -62,7 +65,13 @@ export default async function TemplatesPage() {
           <div className="surface flex flex-col items-center gap-4 px-6 py-16 text-center">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
               <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
-                <path d="M4 5h16v14H4zM4 9h16M9 9v10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M4 5h16v14H4zM4 9h16M9 9v10"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </span>
             <div>

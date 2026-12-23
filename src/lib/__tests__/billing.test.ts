@@ -19,7 +19,10 @@ describe('isSubscriptionActive', () => {
 
   it('is true for an active subscription with a future period', () => {
     expect(
-      isSubscriptionActive({ status: 'active', currentPeriodEnd: new Date(Date.now() + 86_400_000) })
+      isSubscriptionActive({
+        status: 'active',
+        currentPeriodEnd: new Date(Date.now() + 86_400_000)
+      })
     ).toBe(true)
   })
 

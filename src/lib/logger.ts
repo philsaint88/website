@@ -11,4 +11,3 @@ export const logger = {
     console.error(event, meta)
   }
 }
-

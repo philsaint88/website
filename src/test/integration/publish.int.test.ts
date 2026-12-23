@@ -7,8 +7,14 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/lib/authz', async () => {
   const { prisma } = await import('@/lib/prisma')
   return {
-    requireUser: async () => ({ id: 'u1', email: 'owner@example.com', name: 'Owner', role: 'CUSTOMER' }),
-    getOwnedSite: (siteId: string, ownerId: string) => prisma.site.findFirst({ where: { id: siteId, ownerId } })
+    requireUser: async () => ({
+      id: 'u1',
+      email: 'owner@example.com',
+      name: 'Owner',
+      role: 'CUSTOMER'
+    }),
+    getOwnedSite: (siteId: string, ownerId: string) =>
+      prisma.site.findFirst({ where: { id: siteId, ownerId } })
   }
 })
 

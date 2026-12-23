@@ -1,18 +1,17 @@
 'use client'
 import { useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Link from 'next/link'
-import {
-  DndContext,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent
-} from '@dnd-kit/core'
+import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import clsx from 'clsx'
 import { Palette } from '@/components/builder/Palette'
 import { BuilderCanvas } from '@/components/builder/BuilderCanvas'
 import { Preview } from '@/components/builder/Preview'
-import { createNode, type BuilderNode, type BuilderNodeProps, type NodeType } from '@/components/builder/types'
+import {
+  createNode,
+  type BuilderNode,
+  type BuilderNodeProps,
+  type NodeType
+} from '@/components/builder/types'
 import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/validation'
 import { savePage, publishSite, unpublishSite, restoreVersion } from './actions'
 
@@ -45,7 +44,11 @@ export function BuilderClient({
   publishedAt: string | null
   versions: VersionSummary[]
 }) {
-  const [nodeHistory, setNodeHistory] = useState<NodeHistory>({ past: [], present: initialNodes, future: [] })
+  const [nodeHistory, setNodeHistory] = useState<NodeHistory>({
+    past: [],
+    present: initialNodes,
+    future: []
+  })
   const nodes = nodeHistory.present
   const [selectedId, setSelectedId] = useState<string | null>(initialNodes[0]?.id ?? null)
   const [status, setStatus] = useState<Status>('idle')
@@ -110,7 +113,7 @@ export function BuilderClient({
 
   /** Keep the selected block if it still exists, otherwise fall back to the first. */
   function keepSelection(list: BuilderNode[]) {
-    setSelectedId((id) => (id && list.some((n) => n.id === id) ? id : list[0]?.id ?? null))
+    setSelectedId((id) => (id && list.some((n) => n.id === id) ? id : (list[0]?.id ?? null)))
   }
 
   /** Move the canvas back to the previously committed state (Ctrl/Cmd+Z). */
@@ -145,7 +148,8 @@ export function BuilderClient({
     if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return
     const target = event.target as HTMLElement
     // Leave in-field text undo to the browser.
-    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      return
     event.preventDefault()
     if (event.shiftKey) redo()
     else undo()
@@ -194,7 +198,11 @@ export function BuilderClient({
         setIsPublished(true)
         setLiveSlug(result.slug)
         setHistory((prev) => [
-          { id: `pending-${result.slug}`, version: (prev[0]?.version ?? 0) + 1, createdAt: new Date().toISOString() },
+          {
+            id: `pending-${result.slug}`,
+            version: (prev[0]?.version ?? 0) + 1,
+            createdAt: new Date().toISOString()
+          },
           ...prev
         ])
         setNotice({ tone: 'ok', text: 'Your site is live.' })
@@ -259,8 +267,8 @@ export function BuilderClient({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-strong">Builder</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Drag a block onto the canvas — or use its{' '}
-            <span className="text-slate-300">+</span> button — then fine-tune it on the right.
+            Drag a block onto the canvas — or use its <span className="text-slate-300">+</span>{' '}
+            button — then fine-tune it on the right.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -306,8 +314,20 @@ export function BuilderClient({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-                <path d="M9 14 5 10l4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M5 10h9a5 5 0 0 1 0 10h-1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M9 14 5 10l4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M5 10h9a5 5 0 0 1 0 10h-1"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               Undo
             </button>
@@ -320,8 +340,20 @@ export function BuilderClient({
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm text-slate-200 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-                <path d="m15 14 4-4-4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M19 10h-9a5 5 0 0 0 0 10h1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="m15 14 4-4-4-4"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M19 10h-9a5 5 0 0 0 0 10h1"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               Redo
             </button>
@@ -332,7 +364,11 @@ export function BuilderClient({
             className="inline-flex h-9 items-center gap-2 rounded-xl border border-line/15 px-3.5 text-sm text-slate-200 transition hover:border-line/25 hover:bg-surface/5"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" strokeWidth="1.6" />
+              <path
+                d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
               <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.6" />
             </svg>
             Preview
@@ -387,7 +423,11 @@ export function BuilderClient({
           {isPublished && liveSlug && (
             <span className="text-slate-400">
               Live at{' '}
-              <Link href={`/${liveSlug}`} target="_blank" className="text-indigo-300 hover:text-indigo-200">
+              <Link
+                href={`/${liveSlug}`}
+                target="_blank"
+                className="text-indigo-300 hover:text-indigo-200"
+              >
                 /{liveSlug}
               </Link>
               {publishedAt && <> · last published {new Date(publishedAt).toLocaleString()}</>}
@@ -427,11 +467,15 @@ export function BuilderClient({
         <div className="grid gap-6 lg:grid-cols-[16rem_1fr] xl:grid-cols-[16rem_1fr_18rem]">
           <aside className="surface h-max space-y-6 p-4">
             <div>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Blocks</h2>
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                Blocks
+              </h2>
               <Palette allowedTypes={allowedTypes} onAdd={addNode} />
             </div>
             <div className="border-t border-line/5 pt-4">
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">History</h2>
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                History
+              </h2>
               {history.length === 0 ? (
                 <p className="text-xs text-slate-500">Publish to create a restore point.</p>
               ) : (
@@ -463,12 +507,21 @@ export function BuilderClient({
           </aside>
 
           <section className="surface p-4">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Canvas</h2>
-            <BuilderCanvas nodes={nodes} selectedId={selectedId} onSelect={setSelectedId} onRemove={removeNode} />
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+              Canvas
+            </h2>
+            <BuilderCanvas
+              nodes={nodes}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              onRemove={removeNode}
+            />
           </section>
 
           <aside className="surface h-max p-4 xl:sticky xl:top-20">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">Properties</h2>
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+              Properties
+            </h2>
             <Inspector node={selected} onChange={setProps} />
           </aside>
         </div>
@@ -609,7 +662,10 @@ function ImageUpload({ onUploaded }: { onUploaded: (url: string) => void }) {
       const body = new FormData()
       body.append('file', file)
       const res = await fetch('/api/uploads', { method: 'POST', body })
-      const data = (await res.json().catch(() => null)) as { asset?: { url?: string }; error?: string } | null
+      const data = (await res.json().catch(() => null)) as {
+        asset?: { url?: string }
+        error?: string
+      } | null
       if (!res.ok || !data?.asset?.url) {
         setError(data?.error ?? 'Upload failed.')
         return

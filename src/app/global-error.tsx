@@ -2,7 +2,13 @@
 
 // Replaces the root layout when an error escapes every other boundary, so it
 // ships its own document shell and inline styles (no Tailwind dependency).
-export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({
+  error,
+  reset
+}: {
+  error: Error & { digest?: string }
+  reset: () => void
+}) {
   return (
     <html lang="en">
       <body
@@ -23,7 +29,9 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             A critical error occurred. Please reload the page.
           </p>
           {error.digest ? (
-            <p style={{ marginTop: 8, color: '#64748b', fontSize: 12 }}>Reference: {error.digest}</p>
+            <p style={{ marginTop: 8, color: '#64748b', fontSize: 12 }}>
+              Reference: {error.digest}
+            </p>
           ) : null}
           <button
             type="button"

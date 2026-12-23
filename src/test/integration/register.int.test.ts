@@ -24,7 +24,10 @@ describeDb('POST /api/auth/register', () => {
 
   it('creates a CUSTOMER with a hashed password and a verification token', async () => {
     const res = await register(
-      registerRequest({ email: 'New@Example.com', password: 'password123', name: 'New' }, '203.0.113.1')
+      registerRequest(
+        { email: 'New@Example.com', password: 'password123', name: 'New' },
+        '203.0.113.1'
+      )
     )
 
     expect(res.status).toBe(200)
@@ -42,7 +45,9 @@ describeDb('POST /api/auth/register', () => {
   })
 
   it('rejects an invalid payload with 400 and writes nothing', async () => {
-    const res = await register(registerRequest({ email: 'not-an-email', password: 'short' }, '203.0.113.2'))
+    const res = await register(
+      registerRequest({ email: 'not-an-email', password: 'short' }, '203.0.113.2')
+    )
     expect(res.status).toBe(400)
     expect(await prisma.user.count()).toBe(0)
   })

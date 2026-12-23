@@ -1,0 +1,4 @@
+# Husky puts node_modules/.bin on PATH for us. Call the local binary directly
+# instead of `npx`, whose Windows shim is a bash script and fails in hook
+# environments where bash isn't on PATH (git GUIs / IDEs).
+lint-staged

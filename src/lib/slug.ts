@@ -39,12 +39,18 @@ function randomSuffix(): string {
  * Produce a slug that is URL-safe, non-reserved and unique across all sites.
  * Falls back to a timestamp suffix if the random attempts all collide.
  */
-export async function generateUniqueSiteSlug(name: string, excludeSiteId?: string): Promise<string> {
+export async function generateUniqueSiteSlug(
+  name: string,
+  excludeSiteId?: string
+): Promise<string> {
   const base = slugify(name)
   const candidates = [base, ...Array.from({ length: 5 }, () => `${base}-${randomSuffix()}`)]
   for (const candidate of candidates) {
     if (RESERVED_SLUGS.has(candidate)) continue
-    const existing = await prisma.site.findUnique({ where: { slug: candidate }, select: { id: true } })
+    const existing = await prisma.site.findUnique({
+      where: { slug: candidate },
+      select: { id: true }
+    })
     if (!existing || existing.id === excludeSiteId) return candidate
   }
   return `${base}-${Date.now().toString(36)}`

@@ -4,7 +4,11 @@
       "startServerCommand": "npm run start",
       "startServerReadyPattern": "Ready in",
       "startServerReadyTimeout": 30000,
-      "url": ["http://localhost:3000/", "http://localhost:3000/signin", "http://localhost:3000/signup"],
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/signin",
+        "http://localhost:3000/signup"
+      ],
       "numberOfRuns": 1,
       "settings": {
         "preset": "desktop",

@@ -8,7 +8,10 @@ import { AuthShell } from '@/components/layout/AuthShell'
 import { Button } from '@/components/ui/Button'
 import { RequestResetForm } from './RequestResetForm'
 
-export const metadata: Metadata = { title: 'Reset password', robots: { index: false, follow: false } }
+export const metadata: Metadata = {
+  title: 'Reset password',
+  robots: { index: false, follow: false }
+}
 
 async function updatePassword(token: string, password: string) {
   const prt = await prisma.passwordResetToken.findUnique({ where: { token } })

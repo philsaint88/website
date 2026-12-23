@@ -60,7 +60,10 @@ describe('registerSchema', () => {
 
 describe('resetPasswordSchema', () => {
   it('requires a non-empty token', () => {
-    const result = resetPasswordSchema.safeParse({ token: '', password: 'a'.repeat(PASSWORD_MIN_LENGTH) })
+    const result = resetPasswordSchema.safeParse({
+      token: '',
+      password: 'a'.repeat(PASSWORD_MIN_LENGTH)
+    })
     expect(result.success).toBe(false)
   })
 })
@@ -91,6 +94,8 @@ describe('uploadSchema', () => {
 
   it('rejects empty and oversized files', () => {
     expect(uploadSchema.safeParse({ mimeType: 'image/png', size: 0 }).success).toBe(false)
-    expect(uploadSchema.safeParse({ mimeType: 'image/png', size: MAX_UPLOAD_BYTES + 1 }).success).toBe(false)
+    expect(
+      uploadSchema.safeParse({ mimeType: 'image/png', size: MAX_UPLOAD_BYTES + 1 }).success
+    ).toBe(false)
   })
 })

@@ -16,7 +16,11 @@ async function verify(token: string) {
   return true
 }
 
-export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
+export default async function VerifyEmailPage({
+  searchParams
+}: {
+  searchParams: Promise<{ token?: string }>
+}) {
   let ok = false
   try {
     const { token } = await searchParams
@@ -33,7 +37,10 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       footer={
         <>
           Need a new link?{' '}
-          <Link href="/signin" className="font-medium text-indigo-300 transition hover:text-indigo-200">
+          <Link
+            href="/signin"
+            className="font-medium text-indigo-300 transition hover:text-indigo-200"
+          >
             Back to sign in
           </Link>
         </>
@@ -42,7 +49,12 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       <div className="surface space-y-3 p-6 text-sm">
         <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-500/15 text-amber-300 ring-1 ring-inset ring-amber-400/20">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-            <path d="M12 8v5M12 16.5v.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <path
+              d="M12 8v5M12 16.5v.5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
           </svg>
         </span>

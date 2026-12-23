@@ -1,0 +1,2 @@
+# Enforce Conventional Commits. See pre-commit for why we skip `npx`.
+commitlint --edit "$1"

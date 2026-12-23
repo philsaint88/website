@@ -9,7 +9,11 @@ import { ButtonLink } from '@/components/ui/Button'
 
 export const metadata: Metadata = { title: 'Preview', robots: { index: false, follow: false } }
 
-export default async function PreviewPage({ searchParams }: { searchParams: Promise<{ site?: string }> }) {
+export default async function PreviewPage({
+  searchParams
+}: {
+  searchParams: Promise<{ site?: string }>
+}) {
   const { site: siteId } = await searchParams
 
   const user = await getCurrentUser()
@@ -41,7 +45,11 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
             <span className="hidden max-w-[14rem] truncate text-sm text-slate-400 sm:inline">
               {site?.name ?? 'Untitled site'}
             </span>
-            <ButtonLink href={siteId ? `/builder?site=${siteId}` : '/builder'} variant="outline" size="sm">
+            <ButtonLink
+              href={siteId ? `/builder?site=${siteId}` : '/builder'}
+              variant="outline"
+              size="sm"
+            >
               Edit site
             </ButtonLink>
           </div>
@@ -55,7 +63,9 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
             <span className="ml-3 rounded-md bg-surface/5 px-2 py-0.5 text-[11px] text-slate-400">
-              {site ? `${site.name.toLowerCase().replace(/\s+/g, '-')}.foundry.app` : 'your-site.foundry.app'}
+              {site
+                ? `${site.name.toLowerCase().replace(/\s+/g, '-')}.foundry.app`
+                : 'your-site.foundry.app'}
             </span>
           </div>
           <div className="rounded-2xl bg-ink-900/70 px-6 py-12 sm:px-16 sm:py-20">

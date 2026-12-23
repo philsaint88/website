@@ -17,7 +17,9 @@ const authConfig = NextAuth({
         password: { label: 'Password', type: 'password' }
       },
       authorize: async (credentials) => {
-        const email = String(credentials?.email || '').trim().toLowerCase()
+        const email = String(credentials?.email || '')
+          .trim()
+          .toLowerCase()
         const password = String(credentials?.password || '')
         if (!email || !password) return null
 

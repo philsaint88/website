@@ -10,7 +10,11 @@ import { AppHeader } from '@/components/layout/AppHeader'
 
 export const metadata: Metadata = { title: 'Builder', robots: { index: false, follow: false } }
 
-export default async function BuilderPage({ searchParams }: { searchParams: Promise<{ site?: string }> }) {
+export default async function BuilderPage({
+  searchParams
+}: {
+  searchParams: Promise<{ site?: string }>
+}) {
   const { site: siteId } = await searchParams
 
   const user = await getCurrentUser()
@@ -31,7 +35,10 @@ export default async function BuilderPage({ searchParams }: { searchParams: Prom
     })
     const parsed = nodeTreeSchema.safeParse(page?.data)
     if (page && !parsed.success) {
-      logger.warn('builder_page_data_invalid', { siteId: owned.id, issues: parsed.error.issues.length })
+      logger.warn('builder_page_data_invalid', {
+        siteId: owned.id,
+        issues: parsed.error.issues.length
+      })
     }
     initialNodes = parsed.success ? parsed.data : []
     initialUpdatedAt = page?.updatedAt.toISOString() ?? null
@@ -57,7 +64,11 @@ export default async function BuilderPage({ searchParams }: { searchParams: Prom
           slug={site?.slug ?? null}
           published={site?.published ?? false}
           publishedAt={site?.publishedAt?.toISOString() ?? null}
-          versions={versions.map((v) => ({ id: v.id, version: v.version, createdAt: v.createdAt.toISOString() }))}
+          versions={versions.map((v) => ({
+            id: v.id,
+            version: v.version,
+            createdAt: v.createdAt.toISOString()
+          }))}
         />
       </main>
     </div>

@@ -11,10 +11,14 @@ describe('mail (unconfigured SMTP)', () => {
   })
 
   it('sendVerificationEmail surfaces the failure to the caller', async () => {
-    await expect(sendVerificationEmail('user@example.com', 'http://localhost/verify')).rejects.toThrow()
+    await expect(
+      sendVerificationEmail('user@example.com', 'http://localhost/verify')
+    ).rejects.toThrow()
   })
 
   it('sendPasswordResetEmail surfaces the failure to the caller', async () => {
-    await expect(sendPasswordResetEmail('user@example.com', 'http://localhost/reset')).rejects.toThrow()
+    await expect(
+      sendPasswordResetEmail('user@example.com', 'http://localhost/reset')
+    ).rejects.toThrow()
   })
 })
