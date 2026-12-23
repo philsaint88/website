@@ -1,6 +1,7 @@
 'use client'
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import clsx from 'clsx'
@@ -16,7 +17,15 @@ import {
   type BuilderNodeProps,
   type NodeType
 } from '@/components/builder/types'
-import { savePage, publishSite, unpublishSite, restoreVersion } from './actions'
+import { normalizePagePath } from '@/lib/pages'
+import {
+  savePage,
+  publishSite,
+  unpublishSite,
+  restoreVersion,
+  createPage,
+  deletePage
+} from './actions'
 
 type Status = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -36,6 +45,8 @@ const DEVICES: Device[] = ['desktop', 'tablet', 'mobile']
 export function BuilderClient({
   initialNodes,
   initialUpdatedAt,
+  initialPath,
+  pages,
   siteId,
   allowedTypes,
   slug,
@@ -45,6 +56,8 @@ export function BuilderClient({
 }: {
   initialNodes: BuilderNode[]
   initialUpdatedAt: string | null
+  initialPath: string
+  pages: string[]
   siteId?: string
   allowedTypes: string[]
   slug: string | null
@@ -52,12 +65,17 @@ export function BuilderClient({
   publishedAt: string | null
   versions: VersionSummary[]
 }) {
+  const router = useRouter()
   const [nodeHistory, setNodeHistory] = useState<NodeHistory>({
     past: [],
     present: initialNodes,
     future: []
   })
   const nodes = nodeHistory.present
+  const [pagePaths, setPagePaths] = useState<string[]>(pages.length > 0 ? pages : ['/'])
+  const [currentPath, setCurrentPath] = useState(initialPath)
+  const [newPagePath, setNewPagePath] = useState('')
+  const [pageBusy, setPageBusy] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(initialNodes[0]?.id ?? null)
   // Block currently being edited in place on the canvas (a spec-declared field).
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -77,25 +95,38 @@ export function BuilderClient({
   const siteIdRef = useRef(siteId)
   // Last `updatedAt` the server reported for the draft page (optimistic-concurrency token).
   const updatedAtRef = useRef(initialUpdatedAt)
+  const currentPathRef = useRef(initialPath)
+  const nodesRef = useRef<BuilderNode[]>(nodes)
+  const dirtyRef = useRef(false)
+  const saveErrorRef = useRef('')
+  currentPathRef.current = currentPath
+  nodesRef.current = nodes
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
 
   async function saveNow(next: BuilderNode[], options?: { force?: boolean }): Promise<boolean> {
-    if (timer.current) clearTimeout(timer.current)
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
     setStatus('saving')
     setSaveError('')
     const result = await savePage({
       siteId: siteIdRef.current,
       nodes: next,
-      baseUpdatedAt: options?.force ? null : updatedAtRef.current
+      baseUpdatedAt: options?.force ? null : updatedAtRef.current,
+      path: currentPathRef.current
     })
     if (result.ok) {
       siteIdRef.current = result.siteId
       updatedAtRef.current = result.updatedAt
+      dirtyRef.current = false
+      saveErrorRef.current = ''
       setConflict(false)
       setStatus('saved')
       return true
     }
+    saveErrorRef.current = result.error
     setSaveError(result.error)
     setStatus('error')
     if (result.conflict) setConflict(true)
@@ -105,12 +136,109 @@ export function BuilderClient({
   function persist(next: BuilderNode[]) {
     // Pause autosave while a conflict is unresolved so we don't loop on writes.
     if (conflict) return
+    dirtyRef.current = true
     setStatus('saving')
     setSaveError('')
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {
+      timer.current = null
       void saveNow(next)
     }, 600)
+  }
+
+  // Flush a pending debounced save when the builder unmounts (leaving the page,
+  // switching pages) and warn before closing the tab with unsaved edits.
+  useEffect(() => {
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (dirtyRef.current || timer.current) {
+        event.preventDefault()
+        event.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload)
+      if (timer.current) {
+        clearTimeout(timer.current)
+        timer.current = null
+        if (dirtyRef.current) void saveNow(nodesRef.current)
+      }
+    }
+    // Mount-only: refs hold the latest values.
+  }, [])
+
+  async function switchPage(target: string) {
+    if (target === currentPath || pageBusy) return
+    setPageBusy(true)
+    try {
+      const saved = await saveNow(nodes)
+      if (!saved) {
+        setNotice({
+          tone: 'error',
+          text: saveErrorRef.current || 'Save failed before switching pages.'
+        })
+        return
+      }
+      const id = siteIdRef.current
+      if (!id) return
+      router.push(`/builder?site=${encodeURIComponent(id)}&page=${encodeURIComponent(target)}`)
+    } finally {
+      setPageBusy(false)
+    }
+  }
+
+  async function onAddPage() {
+    const normalized = normalizePagePath(newPagePath)
+    if (!normalized || normalized === '/') {
+      setNotice({ tone: 'error', text: 'Enter a page path such as /about.' })
+      return
+    }
+    if (pagePaths.includes(normalized)) {
+      setNotice({ tone: 'error', text: 'A page with that path already exists.' })
+      return
+    }
+    setPageBusy(true)
+    setNotice(null)
+    try {
+      const saved = await saveNow(nodes)
+      if (!saved) {
+        setNotice({
+          tone: 'error',
+          text: saveErrorRef.current || 'Save failed before adding a page.'
+        })
+        return
+      }
+      const id = siteIdRef.current
+      if (!id) return
+      const result = await createPage({ siteId: id, path: normalized })
+      if (!result.ok) {
+        setNotice({ tone: 'error', text: result.error })
+        return
+      }
+      setPagePaths((prev) => [...prev, result.path].sort((a, b) => a.localeCompare(b)))
+      setNewPagePath('')
+      router.push(`/builder?site=${encodeURIComponent(id)}&page=${encodeURIComponent(result.path)}`)
+    } finally {
+      setPageBusy(false)
+    }
+  }
+
+  async function onDeletePage() {
+    if (currentPath === '/' || pageBusy) return
+    const id = siteIdRef.current
+    if (!id) return
+    setPageBusy(true)
+    setNotice(null)
+    try {
+      const result = await deletePage({ siteId: id, path: currentPath })
+      if (!result.ok) {
+        setNotice({ tone: 'error', text: result.error })
+        return
+      }
+      router.push(`/builder?site=${encodeURIComponent(id)}`)
+    } finally {
+      setPageBusy(false)
+    }
   }
 
   function update(next: BuilderNode[]) {
@@ -245,7 +373,10 @@ export function BuilderClient({
     try {
       const saved = await saveNow(nodes)
       if (!saved) {
-        setNotice({ tone: 'error', text: saveError || 'Save failed before publishing.' })
+        setNotice({
+          tone: 'error',
+          text: saveErrorRef.current || 'Save failed before publishing.'
+        })
         return
       }
       const result = await publishSite({ siteId: id })
@@ -298,6 +429,8 @@ export function BuilderClient({
         // A restore is a fresh starting point: drop both undo and redo stacks.
         setNodeHistory({ past: [], present: result.nodes, future: [] })
         setSelectedId(result.nodes[0]?.id ?? null)
+        updatedAtRef.current = result.updatedAt
+        setConflict(false)
         setStatus('saved')
         setNotice({ tone: 'ok', text: 'Restored to draft. Publish to make it live.' })
       } else {
@@ -523,42 +656,106 @@ export function BuilderClient({
           <aside className="surface h-max space-y-6 p-4">
             <div>
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                Pages
+              </h2>
+              <ul className="space-y-1.5">
+                {pagePaths.map((p) => {
+                  const active = p === currentPath
+                  return (
+                    <li key={p} className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void switchPage(p)}
+                        disabled={pageBusy}
+                        aria-current={active ? 'page' : undefined}
+                        className={clsx(
+                          'min-w-0 flex-1 truncate rounded-lg border px-2.5 py-1.5 text-left text-xs transition',
+                          active
+                            ? 'border-indigo-400/50 bg-indigo-500/10 text-slate-100'
+                            : 'border-line/5 bg-surface/[0.02] text-slate-300 hover:border-line/20'
+                        )}
+                      >
+                        {p === '/' ? 'Home (/)' : p}
+                      </button>
+                      {active && p !== '/' && (
+                        <button
+                          type="button"
+                          onClick={() => void onDeletePage()}
+                          disabled={pageBusy}
+                          aria-label={`Delete page ${p}`}
+                          title="Delete page"
+                          className="grid h-7 w-7 place-items-center rounded-md border border-line/10 text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300 disabled:pointer-events-none disabled:opacity-40"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void onAddPage()
+                }}
+                className="mt-2 flex items-center gap-1.5"
+              >
+                <input
+                  value={newPagePath}
+                  onChange={(event) => setNewPagePath(event.target.value)}
+                  placeholder="/about"
+                  aria-label="New page path"
+                  className="field h-8 min-w-0 flex-1 px-2 py-1 text-xs"
+                />
+                <button
+                  type="submit"
+                  disabled={pageBusy}
+                  className="h-8 shrink-0 rounded-lg border border-line/15 px-2.5 text-xs text-slate-200 transition hover:border-indigo-400/40 hover:text-indigo-200 disabled:pointer-events-none disabled:opacity-40"
+                >
+                  Add
+                </button>
+              </form>
+            </div>
+            <div className="border-t border-line/5 pt-4">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
                 Blocks
               </h2>
               <Palette allowedTypes={allowedTypes} onAdd={addNode} />
             </div>
-            <div className="border-t border-line/5 pt-4">
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                History
-              </h2>
-              {history.length === 0 ? (
-                <p className="text-xs text-slate-500">Publish to create a restore point.</p>
-              ) : (
-                <ul className="space-y-1.5">
-                  {history.map((v) => (
-                    <li
-                      key={v.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-line/5 bg-surface/[0.02] px-2.5 py-2"
-                    >
-                      <span className="text-xs text-slate-300">
-                        v{v.version}
-                        <span className="ml-2 text-slate-500">
-                          {new Date(v.createdAt).toLocaleDateString()}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onRestore(v.id)}
-                        disabled={busy || v.id.startsWith('pending-')}
-                        className="rounded-md px-2 py-1 text-[11px] text-indigo-300 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
+            {currentPath === '/' && (
+              <div className="border-t border-line/5 pt-4">
+                <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                  History
+                </h2>
+                {history.length === 0 ? (
+                  <p className="text-xs text-slate-500">Publish to create a restore point.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {history.map((v) => (
+                      <li
+                        key={v.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-line/5 bg-surface/[0.02] px-2.5 py-2"
                       >
-                        Restore
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                        <span className="text-xs text-slate-300">
+                          v{v.version}
+                          <span className="ml-2 text-slate-500">
+                            {new Date(v.createdAt).toLocaleDateString()}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onRestore(v.id)}
+                          disabled={busy || v.id.startsWith('pending-')}
+                          className="rounded-md px-2 py-1 text-[11px] text-indigo-300 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
+                        >
+                          Restore
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </aside>
 
           <section className="surface p-4">

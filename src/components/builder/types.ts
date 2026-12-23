@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { safeHref, safeImageSrc } from '@/lib/safe-url'
 
 /**
  * Every block the builder supports. `premium` blocks are gated behind a paid
@@ -30,8 +31,20 @@ export const nodePropsSchema = z.object({
   subtitle: z.string().max(1000).optional(),
   level: z.enum(['h1', 'h2', 'h3']).optional(),
   label: z.string().max(200).optional(),
-  href: z.string().max(2048).optional(),
-  src: z.string().max(2048).optional(),
+  href: z
+    .string()
+    .max(2048)
+    .refine((value) => value === '' || safeHref(value) !== null, {
+      message: 'Unsupported link URL'
+    })
+    .optional(),
+  src: z
+    .string()
+    .max(2048)
+    .refine((value) => value === '' || safeImageSrc(value) !== null, {
+      message: 'Unsupported image or video URL'
+    })
+    .optional(),
   alt: z.string().max(500).optional(),
   items: z.array(z.string().max(500)).max(50).optional(),
   size: z.enum(['sm', 'md', 'lg']).optional(),
@@ -234,7 +247,7 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
   heading: { content: 'A headline that lands', level: 'h2' },
   text: { content: 'Write something compelling…' },
   button: { label: 'Get started', href: '' },
-  image: { src: 'https://via.placeholder.com/600', alt: 'Image' },
+  image: { src: '/placeholder.svg', alt: 'Image' },
   list: { items: ['First item', 'Second item', 'Third item'] },
   divider: {},
   spacer: { size: 'md' },

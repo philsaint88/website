@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
+import { getCapabilities } from '@/lib/capabilities'
 import { templateApplySchema } from '@/lib/validation'
 import { nodeTreeSchema } from '@/components/builder/types'
 import { logger } from '@/lib/logger'
@@ -18,8 +19,27 @@ export async function POST(req: Request) {
   const parsed = templateApplySchema.safeParse({ templateId: form.get('templateId') })
   if (!parsed.success) return NextResponse.redirect(new URL('/templates', url))
 
-  const template = await prisma.template.findUnique({ where: { id: parsed.data.templateId } })
+  const template = await prisma.template.findUnique({
+    where: { id: parsed.data.templateId },
+    include: { plans: { select: { name: true } } }
+  })
   if (!template) return NextResponse.redirect(new URL('/templates', url))
+
+  // Templates are plan-gated server-side: the form can be replayed with any id,
+  // so verify both the template's plan assignment and every block it contains.
+  const capabilities = await getCapabilities(user)
+  const planName = capabilities.planName
+  const allowed = capabilities.features
+
+  if (template.plans.length > 0 && !template.plans.some((plan) => plan.name === planName)) {
+    logger.warn('template_plan_blocked', {
+      requestId,
+      userId: user.id,
+      templateId: template.id,
+      planName
+    })
+    return NextResponse.redirect(new URL('/templates?error=plan', url))
+  }
 
   const nodes = nodeTreeSchema.safeParse(template.data)
   if (!nodes.success) {
@@ -27,7 +47,20 @@ export async function POST(req: Request) {
     return NextResponse.redirect(new URL('/templates?error=invalid-template', url))
   }
 
-  const site = await prisma.site.create({ data: { ownerId: user.id, name: template.name } })
-  await prisma.page.create({ data: { siteId: site.id, path: '/', data: nodes.data } })
+  if (nodes.data.some((node) => !allowed.includes(node.type))) {
+    logger.warn('template_block_blocked', {
+      requestId,
+      userId: user.id,
+      templateId: template.id,
+      planName
+    })
+    return NextResponse.redirect(new URL('/templates?error=plan', url))
+  }
+
+  const site = await prisma.$transaction(async (tx) => {
+    const created = await tx.site.create({ data: { ownerId: user.id, name: template.name } })
+    await tx.page.create({ data: { siteId: created.id, path: '/', data: nodes.data } })
+    return created
+  })
   return NextResponse.redirect(new URL(`/builder?site=${site.id}`, url))
 }

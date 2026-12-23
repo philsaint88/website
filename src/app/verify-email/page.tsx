@@ -7,6 +7,9 @@ import { AuthShell } from '@/components/layout/AuthShell'
 
 export const metadata: Metadata = { title: 'Verify email', robots: { index: false, follow: false } }
 
+// Consumes a single-use token on every request; never prerender or cache.
+export const dynamic = 'force-dynamic'
+
 async function verify(token: string) {
   const vt = await prisma.verificationToken.findUnique({ where: { token } })
   if (!vt) return false
@@ -38,10 +41,17 @@ export default async function VerifyEmailPage({
         <>
           Need a new link?{' '}
           <Link
+            href="/resend-verification"
+            className="font-medium text-indigo-300 transition hover:text-indigo-200"
+          >
+            Resend verification email
+          </Link>{' '}
+          or{' '}
+          <Link
             href="/signin"
             className="font-medium text-indigo-300 transition hover:text-indigo-200"
           >
-            Back to sign in
+            back to sign in
           </Link>
         </>
       }
@@ -60,7 +70,8 @@ export default async function VerifyEmailPage({
         </span>
         <p className="font-medium text-strong">We couldn&apos;t verify your email</p>
         <p className="text-slate-400">
-          Verification links expire after a short time for security. Sign in to request a fresh one.
+          Verification links expire after a short time for security. Request a fresh one using the
+          resend link above.
         </p>
       </div>
     </AuthShell>

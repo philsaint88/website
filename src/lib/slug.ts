@@ -15,6 +15,10 @@ export const RESERVED_SLUGS = new Set([
   'signup',
   'verify-email',
   'reset-password',
+  'resend-verification',
+  'account',
+  'sites',
+  'domain-site',
   'favicon.ico',
   'robots.txt',
   'sitemap.xml'

@@ -41,7 +41,8 @@ const authConfig = NextAuth({
           id: user.id,
           email: user.email,
           name: user.name || undefined,
-          role: isAppRole(user.role) ? user.role : 'CUSTOMER'
+          role: isAppRole(user.role) ? user.role : 'CUSTOMER',
+          tokenVersion: user.tokenVersion
         }
       }
     })
@@ -51,6 +52,7 @@ const authConfig = NextAuth({
       if (user) {
         token.id = user.id
         token.role = isAppRole(user.role) ? user.role : 'CUSTOMER'
+        token.tokenVersion = typeof user.tokenVersion === 'number' ? user.tokenVersion : 0
       }
       return token
     },
@@ -59,6 +61,7 @@ const authConfig = NextAuth({
       // back with narrowing rather than a cast.
       session.user.id = typeof token.id === 'string' ? token.id : ''
       session.user.role = isAppRole(token.role) ? token.role : 'CUSTOMER'
+      session.user.tokenVersion = typeof token.tokenVersion === 'number' ? token.tokenVersion : 0
       return session
     }
   }

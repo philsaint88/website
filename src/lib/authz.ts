@@ -28,10 +28,13 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!email) return null
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, email: true, name: true, role: true }
+    select: { id: true, email: true, name: true, role: true, tokenVersion: true }
   })
   if (!user) return null
-  return { ...user, role: user.role as AppRole }
+  // A session minted before the last credential change carries a stale
+  // tokenVersion and is treated as revoked.
+  if ((session?.user?.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) return null
+  return { id: user.id, email: user.email, name: user.name, role: user.role as AppRole }
 }
 
 /** Resolve the current user or throw a 401 AuthzError. */

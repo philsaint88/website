@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { auth } from '@/auth'
 import { prisma } from '@/lib/prisma'
+import { getCurrentUser } from '@/lib/authz'
+import { getCapabilities } from '@/lib/capabilities'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { ButtonLink } from '@/components/ui/Button'
 
-export const metadata: Metadata = { title: 'Templates' }
+export const metadata: Metadata = {
+  title: 'Templates',
+  robots: { index: false, follow: false }
+}
 
 export default async function TemplatesPage() {
-  const session = await auth()
-  if (!session?.user?.email) {
+  const user = await getCurrentUser()
+  if (!user) {
     return (
       <div className="flex min-h-screen flex-col">
         <AppHeader />
@@ -26,27 +30,17 @@ export default async function TemplatesPage() {
     )
   }
 
-  const user = await prisma.user.findUnique({ where: { email: session.user.email } })
-  const sub = user
-    ? await prisma.userSubscription.findUnique({
-        where: { userId: user.id },
-        include: { plan: true }
-      })
-    : null
-  const planName = sub?.plan.name || 'Basic'
+  // Only an active subscription unlocks a paid tier; a lapsed Pro account falls
+  // back to the Basic library, matching the builder's block gating.
+  const { planName } = await getCapabilities(user)
   const templates = await prisma.template.findMany({
-    where:
-      planName === 'Basic'
-        ? { plans: { some: { name: 'Basic' } } }
-        : planName === 'Pro'
-          ? { plans: { some: { name: 'Pro' } } }
-          : { plans: { some: { name: 'Enterprise' } } },
+    where: { plans: { some: { name: planName } } },
     select: { id: true, name: true, category: true }
   })
 
   return (
     <div className="flex min-h-screen flex-col">
-      <AppHeader email={session.user.email} />
+      <AppHeader email={user.email} />
       <main className="container flex-1 space-y-8 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

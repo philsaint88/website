@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 export const PASSWORD_MIN_LENGTH = 8
+export const PASSWORD_MAX_LENGTH = 72
+export const PASSWORD_HASH_ROUNDS = 12
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -15,7 +17,7 @@ export const emailSchema = z
 export const passwordSchema = z
   .string()
   .min(PASSWORD_MIN_LENGTH, `Password must be at least ${PASSWORD_MIN_LENGTH} characters`)
-  .max(72, 'Password must be at most 72 characters')
+  .max(PASSWORD_MAX_LENGTH, `Password must be at most ${PASSWORD_MAX_LENGTH} characters`)
 
 export const registerSchema = z.object({
   name: z.string().trim().max(120).optional().default(''),
@@ -24,6 +26,10 @@ export const registerSchema = z.object({
 })
 
 export const forgotPasswordSchema = z.object({
+  email: emailSchema
+})
+
+export const resendVerificationSchema = z.object({
   email: emailSchema
 })
 

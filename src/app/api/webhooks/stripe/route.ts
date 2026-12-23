@@ -60,6 +60,7 @@ async function handleEvent(event: Stripe.Event, requestId?: string): Promise<voi
     case 'checkout.session.completed':
       await applyCheckoutSession(event.data.object as Stripe.Checkout.Session)
       break
+    case 'customer.subscription.created':
     case 'customer.subscription.updated':
       await applySubscription(event.data.object as Stripe.Subscription, false)
       break
@@ -68,6 +69,9 @@ async function handleEvent(event: Stripe.Event, requestId?: string): Promise<voi
       break
     case 'invoice.payment_failed':
       await applyInvoiceFailure(event.data.object as Stripe.Invoice)
+      break
+    case 'invoice.paid':
+      await applyInvoicePaid(event.data.object as Stripe.Invoice)
       break
     default:
       logger.info('stripe_webhook_unhandled', { requestId, type: event.type })
@@ -112,6 +116,10 @@ async function applySubscription(
 ): Promise<void> {
   const stripeSubscriptionId = subscription.id
   const stripeCustomerId = stripeId(subscription.customer)
+  const status = deleted ? 'canceled' : subscription.status
+  const periodEnd = subscription.current_period_end
+    ? new Date(subscription.current_period_end * 1000)
+    : null
 
   const record =
     (await prisma.userSubscription.findFirst({ where: { stripeSubscriptionId } })) ??
@@ -119,24 +127,55 @@ async function applySubscription(
       ? await prisma.userSubscription.findFirst({ where: { stripeCustomerId } })
       : null)
 
-  if (!record) {
+  if (record) {
+    await prisma.userSubscription.update({
+      where: { id: record.id },
+      data: {
+        status,
+        ...(periodEnd ? { currentPeriodEnd: periodEnd } : {}),
+        stripeSubscriptionId,
+        stripeCustomerId,
+        ...(subscription.metadata?.planId ? { planId: String(subscription.metadata.planId) } : {})
+      }
+    })
+    return
+  }
+
+  // `customer.subscription.created` can arrive before `checkout.session.completed`.
+  // Recover the owner from the metadata we attached at checkout so the first
+  // webhook already carries the real period end.
+  const userId = String(subscription.metadata?.userId || '')
+  const planId = String(subscription.metadata?.planId || '')
+  if (!userId || !planId) {
     logger.warn('stripe_subscription_unmatched', { stripeSubscriptionId })
     return
   }
 
-  const planId = String(subscription.metadata?.planId || '')
-  const currentPeriodEnd = subscription.current_period_end
-    ? new Date(subscription.current_period_end * 1000)
-    : record.currentPeriodEnd
+  const [user, plan] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId }, select: { id: true } }),
+    prisma.subscriptionPlan.findUnique({ where: { id: planId }, select: { id: true } })
+  ])
+  if (!user || !plan) {
+    logger.warn('stripe_subscription_unmatched', { stripeSubscriptionId, userId, planId })
+    return
+  }
 
-  await prisma.userSubscription.update({
-    where: { id: record.id },
-    data: {
-      status: deleted ? 'canceled' : subscription.status,
-      currentPeriodEnd,
+  await prisma.userSubscription.upsert({
+    where: { userId: user.id },
+    create: {
+      userId: user.id,
+      planId: plan.id,
+      status,
+      currentPeriodEnd: periodEnd,
       stripeSubscriptionId,
-      stripeCustomerId,
-      ...(planId ? { planId } : {})
+      stripeCustomerId
+    },
+    update: {
+      planId: plan.id,
+      status,
+      ...(periodEnd ? { currentPeriodEnd: periodEnd } : {}),
+      stripeSubscriptionId,
+      stripeCustomerId
     }
   })
 }
@@ -157,4 +196,18 @@ async function applyInvoiceFailure(invoice: Stripe.Invoice): Promise<void> {
   }
 
   await prisma.userSubscription.update({ where: { id: record.id }, data: { status: 'past_due' } })
+}
+
+async function applyInvoicePaid(invoice: Stripe.Invoice): Promise<void> {
+  const stripeSubscriptionId = stripeId(invoice.subscription)
+  const stripeCustomerId = stripeId(invoice.customer)
+  if (!stripeSubscriptionId && !stripeCustomerId) return
+
+  const record = stripeSubscriptionId
+    ? await prisma.userSubscription.findFirst({ where: { stripeSubscriptionId } })
+    : await prisma.userSubscription.findFirst({ where: { stripeCustomerId: stripeCustomerId! } })
+
+  if (!record) return
+
+  await prisma.userSubscription.update({ where: { id: record.id }, data: { status: 'active' } })
 }

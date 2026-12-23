@@ -15,7 +15,15 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry'
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Mobile pass covers the public/auth/critical flows at a phone viewport.
+    {
+      name: 'mobile-chromium',
+      use: { ...devices['Pixel 5'] },
+      testMatch: /(auth|critical-path|theme|a11y|verification)\.spec\.ts$/
+    }
+  ],
   // Start the app automatically unless the caller points at a running server.
   webServer: process.env.E2E_BASE_URL
     ? undefined

@@ -105,6 +105,7 @@ export function SignUpForm() {
           autoComplete="new-password"
           className="field"
         />
+        <p className="text-xs text-slate-500">Use 8–72 characters. A passphrase works well.</p>
       </div>
       {error && (
         <p className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200">

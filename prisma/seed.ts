@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { FREE_BLOCK_TYPES } from '../src/components/builder/types'
+import { PASSWORD_HASH_ROUNDS } from '../src/lib/validation'
 
 const prisma = new PrismaClient()
 
@@ -46,7 +47,7 @@ const TEMPLATES: SeedTemplate[] = [
       {
         id: 'image-1',
         type: 'image',
-        props: { src: 'https://via.placeholder.com/960x540', alt: 'Product screenshot' }
+        props: { src: '/placeholder.svg', alt: 'Product screenshot' }
       },
       { id: 'divider-1', type: 'divider', props: {} },
       { id: 'heading-2', type: 'heading', props: { content: 'Why teams choose us', level: 'h2' } },
@@ -76,7 +77,7 @@ const TEMPLATES: SeedTemplate[] = [
       {
         id: 'image-1',
         type: 'image',
-        props: { src: 'https://via.placeholder.com/800x800', alt: 'Portrait' }
+        props: { src: '/placeholder.svg', alt: 'Portrait' }
       },
       { id: 'divider-1', type: 'divider', props: {} },
       { id: 'heading-2', type: 'heading', props: { content: 'Selected work', level: 'h2' } },
@@ -160,7 +161,7 @@ const TEMPLATES: SeedTemplate[] = [
       {
         id: 'image-1',
         type: 'image',
-        props: { src: 'https://via.placeholder.com/960x540', alt: 'Dashboard preview' }
+        props: { src: '/placeholder.svg', alt: 'Dashboard preview' }
       }
     ]
   },
@@ -238,7 +239,7 @@ const TEMPLATES: SeedTemplate[] = [
 
 async function main() {
   const email = 'test@example.com'
-  const passwordHash = await bcrypt.hash('password', 10)
+  const passwordHash = await bcrypt.hash('password', PASSWORD_HASH_ROUNDS)
   await prisma.user.upsert({
     where: { email },
     update: { emailVerified: new Date() },

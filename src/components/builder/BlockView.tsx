@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { EditableText } from './EditableText'
+import { safeHref, safeImageSrc } from '@/lib/safe-url'
 import type { BuilderNode, BuilderNodeProps } from './types'
 
 /**
@@ -83,19 +84,27 @@ function ButtonView({
       label
     )
   // The editor is a preview surface: it never navigates. A published button
-  // without a destination is still just a styled label.
-  if (surface === 'editor' || !href) {
+  // without a destination (or with an unsafe scheme) is still just a label.
+  const target = safeHref(href)
+  if (surface === 'editor' || !target) {
     return <span className={classes}>{content}</span>
   }
-  if (/^https?:\/\//i.test(href)) {
+  if (/^(mailto:|tel:)/i.test(target)) {
     return (
-      <a className={classes} href={href} target="_blank" rel="noopener noreferrer">
+      <a className={classes} href={target}>
+        {content}
+      </a>
+    )
+  }
+  if (/^https?:\/\//i.test(target)) {
+    return (
+      <a className={classes} href={target} target="_blank" rel="noopener noreferrer">
         {content}
       </a>
     )
   }
   return (
-    <Link className={classes} href={href}>
+    <Link className={classes} href={target}>
       {content}
     </Link>
   )
@@ -168,14 +177,19 @@ export function BlockView({
   }
 
   if (node.type === 'image') {
+    const src = safeImageSrc(props.src) ?? '/placeholder.svg'
+    // External images bypass the optimizer: arbitrary user hosts cannot be
+    // allow-listed ahead of time and fetching them server-side would be SSRF.
+    const external = /^https?:\/\//i.test(src)
     return (
       <Image
         className={clsx('w-full border border-line/10', published ? 'rounded-2xl' : 'rounded-xl')}
-        src={props.src ?? 'https://via.placeholder.com/600'}
+        src={src}
         alt={props.alt ?? 'Image'}
         width={published ? 1200 : 600}
         height={published ? 675 : 320}
         sizes={published ? '(min-width: 768px) 768px, 100vw' : '600px'}
+        unoptimized={external}
       />
     )
   }

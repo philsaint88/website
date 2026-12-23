@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { auth } from '@/auth'
+import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { getCurrentUser } from '@/lib/authz'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { ButtonLink } from '@/components/ui/Button'
 import { isSubscriptionActive } from '@/lib/billing'
@@ -12,39 +13,31 @@ function money(cents: number) {
   return `$${(cents / 100).toFixed(0)}`
 }
 
-export default async function DashboardPage() {
-  const session = await auth()
-  if (!session) {
-    return (
-      <div className="flex min-h-screen flex-col">
-        <AppHeader />
-        <main className="container flex-1 py-20">
-          <p className="text-slate-400">
-            Please{' '}
-            <Link href="/signin" className="text-indigo-300 hover:text-indigo-200">
-              sign in
-            </Link>
-            .
-          </p>
-        </main>
-      </div>
-    )
-  }
+const DASHBOARD_ERRORS: Record<string, string> = {
+  'invalid-plan': 'That plan is not available for checkout.',
+  checkout: 'We could not start checkout. Please try again.',
+  billing: 'We could not open the billing portal. Please try again.',
+  'no-subscription': 'Subscribe to a paid plan before managing billing.'
+}
 
-  const user = await prisma.user.findUnique({ where: { email: session.user?.email || '' } })
-  const sites = user
-    ? await prisma.site.findMany({
-        where: { ownerId: user.id, deletedAt: null },
-        select: { id: true, name: true, published: true, slug: true },
-        orderBy: { updatedAt: 'desc' }
-      })
-    : []
-  const subscription = user
-    ? await prisma.userSubscription.findUnique({
-        where: { userId: user.id },
-        include: { plan: true }
-      })
-    : null
+export default async function DashboardPage({
+  searchParams
+}: {
+  searchParams: Promise<{ success?: string; canceled?: string; error?: string }>
+}) {
+  const query = await searchParams
+  const user = await getCurrentUser()
+  if (!user) redirect('/signin')
+
+  const sites = await prisma.site.findMany({
+    where: { ownerId: user.id, deletedAt: null },
+    select: { id: true, name: true, published: true, slug: true, customDomain: true },
+    orderBy: { updatedAt: 'desc' }
+  })
+  const subscription = await prisma.userSubscription.findUnique({
+    where: { userId: user.id },
+    include: { plan: true }
+  })
   const plans = await prisma.subscriptionPlan.findMany({
     select: { id: true, name: true, priceCents: true },
     orderBy: { priceCents: 'asc' }
@@ -79,9 +72,23 @@ export default async function DashboardPage() {
   ]
   const completedSteps = checklist.filter((step) => step.done).length
 
+  const notice = query.success
+    ? {
+        tone: 'ok' as const,
+        text: 'Payment received — your paid blocks and templates are unlocked.'
+      }
+    : query.canceled
+      ? { tone: 'ok' as const, text: 'Checkout canceled. No charges were made.' }
+      : query.error
+        ? {
+            tone: 'error' as const,
+            text: DASHBOARD_ERRORS[query.error] ?? 'Something went wrong. Please try again.'
+          }
+        : null
+
   return (
     <div className="flex min-h-screen flex-col">
-      <AppHeader email={session.user?.email} />
+      <AppHeader email={user.email} />
       <main className="container flex-1 space-y-10 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -100,6 +107,19 @@ export default async function DashboardPage() {
             New site
           </ButtonLink>
         </div>
+
+        {notice && (
+          <p
+            role={notice.tone === 'error' ? 'alert' : 'status'}
+            className={
+              notice.tone === 'ok'
+                ? 'rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-200'
+                : 'rounded-xl border border-rose-400/25 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200'
+            }
+          >
+            {notice.text}
+          </p>
+        )}
 
         {/* First-run checklist */}
         {completedSteps < checklist.length && (
@@ -184,7 +204,7 @@ export default async function DashboardPage() {
 
         {/* Subscription */}
         <section className="surface p-6 sm:p-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-lg font-medium text-strong">Subscription</h2>
               <p className="mt-1 text-sm text-slate-400">
@@ -195,6 +215,16 @@ export default async function DashboardPage() {
                     : 'Upgrade to unlock every block and template.'}
               </p>
             </div>
+            {subscription?.stripeCustomerId && (
+              <form action="/api/stripe/create-portal-session" method="post">
+                <button
+                  type="submit"
+                  className="rounded-xl border border-line/15 px-4 py-2 text-sm text-slate-200 transition hover:border-line/25 hover:bg-surface/5"
+                >
+                  Manage billing
+                </button>
+              </form>
+            )}
           </div>
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
             {plans.length === 0 && (
@@ -223,16 +253,30 @@ export default async function DashboardPage() {
                     {money(p.priceCents)}
                     <span className="text-sm font-normal text-slate-500">/mo</span>
                   </p>
-                  <form action="/api/stripe/create-checkout-session" method="post" className="mt-4">
-                    <input type="hidden" name="planId" value={p.id} />
-                    <button
-                      type="submit"
-                      disabled={current}
-                      className="w-full rounded-xl border border-line/15 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-line/25 hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-50"
+                  {p.priceCents > 0 ? (
+                    <form
+                      action="/api/stripe/create-checkout-session"
+                      method="post"
+                      className="mt-4"
                     >
-                      {current ? 'Active' : `Switch to ${p.name}`}
-                    </button>
-                  </form>
+                      <input type="hidden" name="planId" value={p.id} />
+                      <button
+                        type="submit"
+                        disabled={current && subscriptionActive}
+                        className="w-full rounded-xl border border-line/15 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-line/25 hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-50"
+                      >
+                        {current && subscriptionActive
+                          ? 'Active'
+                          : current
+                            ? `Renew ${p.name}`
+                            : `Switch to ${p.name}`}
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="mt-4 rounded-xl border border-line/10 px-4 py-2.5 text-center text-sm text-slate-400">
+                      {current && subscriptionActive ? 'Current free plan' : 'Free plan'}
+                    </p>
+                  )}
                 </div>
               )
             })}
@@ -304,7 +348,10 @@ export default async function DashboardPage() {
                     </span>
                   </div>
                   <p className="mt-4 font-medium text-strong">{s.name}</p>
-                  <div className="mt-4 flex gap-2 text-sm">
+                  {s.customDomain && (
+                    <p className="mt-1 truncate text-xs text-slate-400">{s.customDomain}</p>
+                  )}
+                  <div className="mt-4 flex flex-wrap gap-2 text-sm">
                     <Link
                       href={`/builder?site=${s.id}`}
                       className="rounded-lg bg-surface/10 px-3 py-1.5 text-slate-100 transition hover:bg-surface/[0.16]"
@@ -316,6 +363,12 @@ export default async function DashboardPage() {
                       className="rounded-lg border border-line/15 px-3 py-1.5 text-slate-300 transition hover:bg-surface/5"
                     >
                       Preview
+                    </Link>
+                    <Link
+                      href={`/sites/${s.id}/domains`}
+                      className="rounded-lg border border-line/15 px-3 py-1.5 text-slate-300 transition hover:bg-surface/5"
+                    >
+                      Domain
                     </Link>
                     {s.published && s.slug && (
                       <Link

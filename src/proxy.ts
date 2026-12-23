@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { auth } from '@/auth'
+import { prisma } from '@/lib/prisma'
 import { isProtectedPath } from '@/lib/routes'
+import { appHosts } from '@/lib/domains'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { REQUEST_ID_HEADER, newRequestId } from '@/lib/request-id'
 
@@ -14,9 +16,45 @@ export async function proxy(req: NextRequest) {
   // (or an upstream proxy's) value, otherwise mint one. It is forwarded onto
   // the request so handlers can log with it and echoed back on the response.
   const requestId = req.headers.get(REQUEST_ID_HEADER) || newRequestId()
+  const pathname = req.nextUrl.pathname
 
-  if (req.nextUrl.pathname === '/api/auth/callback/credentials') {
-    const limit = rateLimit(`login:${clientIp(req)}`, LOGIN_LIMIT, LOGIN_WINDOW_MS)
+  // Custom domains: when the Host is not one of the app's own hosts, serve the
+  // verified published site mapped to that domain by rewriting into the
+  // internal /domain-site renderer. App hosts skip the database entirely.
+  const host = (req.headers.get('host') || '').split(':')[0].trim().toLowerCase()
+  if (
+    host &&
+    !appHosts().includes(host) &&
+    (req.method === 'GET' || req.method === 'HEAD') &&
+    !pathname.startsWith('/api/') &&
+    !pathname.startsWith('/_next/') &&
+    pathname !== '/favicon.ico'
+  ) {
+    try {
+      const site = await prisma.site.findFirst({
+        where: {
+          customDomain: host,
+          domainVerifiedAt: { not: null },
+          published: true,
+          deletedAt: null
+        },
+        select: { slug: true }
+      })
+      if (site?.slug) {
+        const url = req.nextUrl.clone()
+        url.pathname = `/domain-site${pathname === '/' ? '' : pathname}`
+        const rewrite = NextResponse.rewrite(url)
+        rewrite.headers.set(REQUEST_ID_HEADER, requestId)
+        return rewrite
+      }
+    } catch {
+      // Never break app routing because the custom-domain lookup failed; fall
+      // through to the normal app response below.
+    }
+  }
+
+  if (pathname === '/api/auth/callback/credentials') {
+    const limit = await rateLimit(`login:${clientIp(req)}`, LOGIN_LIMIT, LOGIN_WINDOW_MS)
     if (!limit.ok) {
       return NextResponse.json(
         { error: 'Too many sign-in attempts. Please try again later.' },
@@ -28,7 +66,7 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  if (isProtectedPath(req.nextUrl.pathname)) {
+  if (isProtectedPath(pathname)) {
     const session = await auth()
     if (!session) {
       const url = new URL('/signin', req.url)
@@ -47,14 +85,7 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // The authenticated prefixes must stay in sync with PROTECTED_PREFIXES in
-  // src/lib/routes.ts. All API routes are matched (for the request id + login
-  // rate limiting) even though only some of them require a session.
-  matcher: [
-    '/dashboard/:path*',
-    '/builder/:path*',
-    '/preview/:path*',
-    '/templates/:path*',
-    '/api/:path*'
-  ]
+  // Run on every route except static assets and uploads so custom-domain hosts
+  // can be rewritten; protected-route checks are derived from src/lib/routes.ts.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|uploads/).*)']
 }

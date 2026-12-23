@@ -6,7 +6,8 @@ import clsx from 'clsx'
 const items = [
   { label: 'Dashboard', href: '/dashboard' },
   { label: 'Builder', href: '/builder' },
-  { label: 'Templates', href: '/templates' }
+  { label: 'Templates', href: '/templates' },
+  { label: 'Account', href: '/account' }
 ]
 
 export function AppNav() {

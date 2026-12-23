@@ -6,6 +6,7 @@ import { requestIdFromHeaders } from '@/lib/request-id'
 import { rateLimit } from '@/lib/rate-limit'
 import { uploadSchema, MAX_UPLOAD_BYTES } from '@/lib/validation'
 import { saveUpload, detectImageMime } from '@/lib/storage'
+import { readImageDimensions, dimensionsWithinLimits } from '@/lib/image-dimensions'
 
 export async function POST(req: Request) {
   const requestId = requestIdFromHeaders(req.headers)
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
     throw error
   }
 
-  const limit = rateLimit(`upload:${user.id}`, 30, 60_000)
+  const limit = await rateLimit(`upload:${user.id}`, 30, 60_000)
   if (!limit.ok) {
     return NextResponse.json(
       { error: 'Too many uploads. Please try again shortly.' },
@@ -57,6 +58,15 @@ export async function POST(req: Request) {
   const detected = detectImageMime(data)
   if (!detected || detected !== parsed.data.mimeType) {
     return NextResponse.json({ error: 'File contents are not a valid image.' }, { status: 400 })
+  }
+
+  // Bound dimensions so a small file cannot decode into a huge bitmap.
+  const dimensions = readImageDimensions(data, detected)
+  if (dimensions && !dimensionsWithinLimits(dimensions)) {
+    return NextResponse.json(
+      { error: 'Image dimensions are too large. Use an image under 40 megapixels.' },
+      { status: 400 }
+    )
   }
 
   try {

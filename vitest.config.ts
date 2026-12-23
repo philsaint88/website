@@ -25,8 +25,15 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      include: ['src/lib/**'],
-      exclude: ['src/lib/__tests__/**'],
+      // Cover the shared libs plus the server-action and route-handler layers
+      // where the security-critical logic lives.
+      include: [
+        'src/lib/**',
+        'src/app/**/actions.ts',
+        'src/app/api/**/route.ts',
+        'src/components/builder/BlockView.tsx'
+      ],
+      exclude: ['src/**/__tests__/**', 'src/test/**'],
       thresholds: {
         lines: 70,
         statements: 70,
