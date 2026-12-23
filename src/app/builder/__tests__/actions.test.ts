@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
     deleteMany: vi.fn()
   },
   siteVersion: { findFirst: vi.fn(), create: vi.fn() },
+  auditLog: { create: vi.fn() },
   $transaction: vi.fn()
 }))
 
@@ -36,6 +37,7 @@ vi.mock('@/lib/prisma', () => ({
     site: mocks.site,
     page: mocks.page,
     siteVersion: mocks.siteVersion,
+    auditLog: mocks.auditLog,
     $transaction: mocks.$transaction
   }
 }))
@@ -62,6 +64,7 @@ beforeEach(() => {
   mocks.getUserAllowedFeatures.mockResolvedValue(['text', 'heading', 'button', 'image', 'list'])
   mocks.getOwnedSite.mockResolvedValue(site)
   mocks.generateUniqueSiteSlug.mockResolvedValue('site-slug')
+  mocks.auditLog.create.mockResolvedValue({})
   mocks.$transaction.mockImplementation(async (arg: unknown) =>
     typeof arg === 'function' ? arg(mocks) : Promise.all(arg as Promise<unknown>[])
   )

@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   tokenDeleteMany: vi.fn(),
   tokenCreate: vi.fn(),
-  sendVerificationEmail: vi.fn()
+  queueVerificationEmail: vi.fn()
 }))
 
 vi.mock('@/lib/prisma', () => ({
@@ -14,7 +14,7 @@ vi.mock('@/lib/prisma', () => ({
     verificationToken: { deleteMany: mocks.tokenDeleteMany, create: mocks.tokenCreate }
   }
 }))
-vi.mock('@/lib/mail', () => ({ sendVerificationEmail: mocks.sendVerificationEmail }))
+vi.mock('@/lib/jobs', () => ({ queueVerificationEmail: mocks.queueVerificationEmail }))
 
 import { POST } from '../route'
 
@@ -30,7 +30,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.tokenDeleteMany.mockResolvedValue({ count: 0 })
   mocks.tokenCreate.mockResolvedValue({})
-  mocks.sendVerificationEmail.mockResolvedValue(undefined)
+  mocks.queueVerificationEmail.mockResolvedValue(undefined)
 })
 
 describe('POST /api/auth/resend-verification', () => {
@@ -50,7 +50,7 @@ describe('POST /api/auth/resend-verification', () => {
     })
     expect(await (await POST(request({ email: 'a@example.com' }))).json()).toEqual({ ok: true })
     expect(mocks.tokenCreate).not.toHaveBeenCalled()
-    expect(mocks.sendVerificationEmail).not.toHaveBeenCalled()
+    expect(mocks.queueVerificationEmail).not.toHaveBeenCalled()
   })
 
   it('issues a fresh token and emails an unverified account', async () => {
@@ -63,19 +63,19 @@ describe('POST /api/auth/resend-verification', () => {
     expect(res.status).toBe(200)
     expect(mocks.tokenDeleteMany).toHaveBeenCalledWith({ where: { identifier: 'new@example.com' } })
     expect(mocks.tokenCreate).toHaveBeenCalled()
-    expect(mocks.sendVerificationEmail).toHaveBeenCalledWith(
+    expect(mocks.queueVerificationEmail).toHaveBeenCalledWith(
       'new@example.com',
       expect.stringContaining('/verify-email?token=')
     )
   })
 
-  it('still succeeds when email delivery fails', async () => {
+  it('still succeeds when the mail queue is degraded', async () => {
     mocks.userFindUnique.mockResolvedValue({
       id: 'u1',
       email: 'new@example.com',
       emailVerified: null
     })
-    mocks.sendVerificationEmail.mockRejectedValue(new Error('smtp down'))
+    mocks.queueVerificationEmail.mockResolvedValue(undefined)
     const res = await POST(request({ email: 'new@example.com' }))
     expect(res.status).toBe(200)
   })

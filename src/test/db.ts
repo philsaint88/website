@@ -8,6 +8,9 @@ export const hasTestDatabase = Boolean(process.env.TEST_DATABASE_URL)
  * foreign-key order. Safe to call repeatedly; assumes a disposable database.
  */
 export async function resetDatabase(): Promise<void> {
+  await prisma.auditLog.deleteMany()
+  await prisma.job.deleteMany()
+  await prisma.impersonationToken.deleteMany()
   await prisma.processedWebhookEvent.deleteMany()
   await prisma.asset.deleteMany()
   await prisma.userSubscription.deleteMany()

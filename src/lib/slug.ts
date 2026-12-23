@@ -19,6 +19,7 @@ export const RESERVED_SLUGS = new Set([
   'account',
   'sites',
   'domain-site',
+  'admin',
   'favicon.ico',
   'robots.txt',
   'sitemap.xml'

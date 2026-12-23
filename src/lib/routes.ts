@@ -10,7 +10,8 @@ export const PROTECTED_PREFIXES = [
   '/preview',
   '/templates',
   '/account',
-  '/sites'
+  '/sites',
+  '/admin'
 ] as const
 
 export function isProtectedPath(pathname: string): boolean {

@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { BuilderClient } from './BuilderClient'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser, getOwnedSite } from '@/lib/authz'
-import { getUserAllowedFeatures } from '@/lib/billing'
+import { getCapabilities } from '@/lib/capabilities'
 import { nodeTreeSchema, type BuilderNode } from '@/components/builder/types'
 import { normalizePagePath } from '@/lib/pages'
 import { logger } from '@/lib/logger'
@@ -69,7 +69,7 @@ export default async function BuilderPage({
     initialPath = '/'
   }
 
-  const allowedTypes = await getUserAllowedFeatures(user.id)
+  const { features: allowedTypes } = await getCapabilities(user)
 
   return (
     <div className="flex min-h-screen flex-col">

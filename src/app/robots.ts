@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
           '/templates',
           '/account',
           '/sites',
+          '/admin',
           '/domain-site',
           '/api/',
           '/verify-email',

@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentUser, getOwnedSite } from '@/lib/authz'
 import { normalizeDomain, appHosts, verificationRecordName, txtRecordsContain } from '@/lib/domains'
 import { logger } from '@/lib/logger'
+import { logAudit } from '@/lib/audit'
 
 async function ownedSite(formData: FormData) {
   const user = await getCurrentUser()
@@ -37,7 +38,13 @@ export async function saveDomain(formData: FormData): Promise<void> {
     where: { id: site.id },
     data: { customDomain: domain, domainVerifyToken: token, domainVerifiedAt: null }
   })
-  logger.info('custom_domain_requested', { userId: user.id, siteId: site.id, domain })
+  await logAudit({
+    actorId: user.id,
+    action: 'domain.request',
+    targetType: 'site',
+    targetId: site.id,
+    metadata: { domain }
+  })
   back(site.id, '?saved=1')
 }
 
@@ -61,10 +68,12 @@ export async function verifyDomain(formData: FormData): Promise<void> {
     where: { id: site.id },
     data: { domainVerifiedAt: new Date() }
   })
-  logger.info('custom_domain_verified', {
-    userId: user.id,
-    siteId: site.id,
-    domain: site.customDomain
+  await logAudit({
+    actorId: user.id,
+    action: 'domain.verify',
+    targetType: 'site',
+    targetId: site.id,
+    metadata: { domain: site.customDomain }
   })
   back(site.id, '?verified=1')
 }
@@ -75,6 +84,11 @@ export async function removeDomain(formData: FormData): Promise<void> {
     where: { id: site.id },
     data: { customDomain: null, domainVerifyToken: null, domainVerifiedAt: null }
   })
-  logger.info('custom_domain_removed', { userId: user.id, siteId: site.id })
+  await logAudit({
+    actorId: user.id,
+    action: 'domain.remove',
+    targetType: 'site',
+    targetId: site.id
+  })
   back(site.id, '?removed=1')
 }

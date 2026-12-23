@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
+import { logAudit } from '@/lib/audit'
 import { AuthShell } from '@/components/layout/AuthShell'
 import { Button } from '@/components/ui/Button'
 import { passwordSchema, PASSWORD_HASH_ROUNDS } from '@/lib/validation'
@@ -53,6 +54,7 @@ export default async function ResetPasswordPage({
       logger.error('reset_password_failed', { error: String(error) })
       ok = false
     }
+    if (ok) await logAudit({ action: 'auth.password_reset' })
     redirect(ok ? '/signin' : '/reset-password?error=invalid')
   }
 

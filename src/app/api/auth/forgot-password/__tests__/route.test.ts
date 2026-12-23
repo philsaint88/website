@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const mocks = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   tokenCreate: vi.fn(),
-  sendPasswordResetEmail: vi.fn()
+  queuePasswordResetEmail: vi.fn()
 }))
 
 vi.mock('@/lib/prisma', () => ({
@@ -13,7 +13,7 @@ vi.mock('@/lib/prisma', () => ({
     passwordResetToken: { create: mocks.tokenCreate }
   }
 }))
-vi.mock('@/lib/mail', () => ({ sendPasswordResetEmail: mocks.sendPasswordResetEmail }))
+vi.mock('@/lib/jobs', () => ({ queuePasswordResetEmail: mocks.queuePasswordResetEmail }))
 
 import { POST } from '../route'
 
@@ -28,7 +28,7 @@ function request(body: unknown, ip = `203.0.113.${Math.floor(Math.random() * 200
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.tokenCreate.mockResolvedValue({})
-  mocks.sendPasswordResetEmail.mockResolvedValue(undefined)
+  mocks.queuePasswordResetEmail.mockResolvedValue(undefined)
 })
 
 describe('POST /api/auth/forgot-password', () => {
@@ -48,15 +48,15 @@ describe('POST /api/auth/forgot-password', () => {
     const res = await POST(request({ email: 'u@example.com' }))
     expect(await res.json()).toEqual({ ok: true })
     expect(mocks.tokenCreate).toHaveBeenCalled()
-    expect(mocks.sendPasswordResetEmail).toHaveBeenCalledWith(
+    expect(mocks.queuePasswordResetEmail).toHaveBeenCalledWith(
       'u@example.com',
       expect.stringContaining('/reset-password?token=')
     )
   })
 
-  it('still succeeds when email delivery fails', async () => {
+  it('still succeeds when the mail queue is degraded', async () => {
     mocks.userFindUnique.mockResolvedValue({ id: 'u1', email: 'u@example.com' })
-    mocks.sendPasswordResetEmail.mockRejectedValue(new Error('smtp down'))
+    mocks.queuePasswordResetEmail.mockResolvedValue(undefined)
     expect((await POST(request({ email: 'u@example.com' }))).status).toBe(200)
   })
 

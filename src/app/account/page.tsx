@@ -5,6 +5,7 @@ import { signOut } from '@/auth'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
 import { removeUpload } from '@/lib/storage'
+import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { Button } from '@/components/ui/Button'
@@ -61,6 +62,12 @@ export default async function AccountPage({
     }
 
     logger.info('account_deleted', { userId: current.id })
+    await logAudit({
+      actorId: current.id,
+      action: 'account.delete',
+      targetType: 'user',
+      targetId: current.id
+    })
     await signOut({ redirectTo: '/' })
   }
 

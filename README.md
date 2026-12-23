@@ -243,6 +243,22 @@ Notes:
 - Lint: ESLint v9 flat config via `eslint.config.js`; run `npm run lint`.
 - Format: Prettier via `.prettierrc.json`; run `npm run format` (or `npm run format:check`). ESLint's formatting rules are disabled with `eslint-config-prettier` so the two never fight.
 
+## Operations
+
+Production/scale features added in P3:
+
+- **Background jobs** — email delivery is enqueued as a `Job` row (`src/lib/jobs.ts`) and processed with retry + exponential backoff. Run the long-lived worker with `npm run worker`, or call `GET/POST /api/jobs/process` from a cron with the `x-jobs-secret: <JOBS_SECRET>` header (or `Authorization: Bearer <JOBS_SECRET>`). Requires `JOBS_SECRET` (≥16 chars) for the HTTP endpoint.
+- **Health checks** — `GET /api/health` is a liveness probe (no dependencies); `GET /api/ready` checks the database and returns `503` when unavailable.
+- **Docker** — multi-stage `Dockerfile` (`runner`, `migrate`, `worker` targets) and `docker-compose.yml` (`db`, `migrate`, `app`, `worker`). `docker compose up --build` applies migrations, starts the app on `:3000`, and runs the worker. The Next build uses `output: 'standalone'`.
+- **Storage & rate limiting** — set `STORAGE_DRIVER=s3` (+ `S3_*`) for S3-compatible uploads and `UPSTASH_REDIS_REST_URL/TOKEN` for shared rate limiting; both fall back to local disk / in-memory when unset (see `.env.example`).
+- **Backups & restore** — `npm run db:backup` writes a timestamped custom-format dump to `./backups` (or `BACKUP_DIR`); restore with `RESTORE_CONFIRM=yes npm run db:restore -- backups/<file>.dump`. `npm run cleanup:assets` removes aged orphan uploads.
+- **Audit log** — publish/unpublish/restore, domain changes, plan/template edits, role changes, impersonation and account deletion append rows to `AuditLog` (`src/lib/audit.ts`) and emit an `audit` log line.
+- **Admin & RBAC** — `/admin` (Overview, Users, Plans, Templates, Audit log) is restricted to `ADMIN`/`SUPERADMIN`; role changes require `SUPERADMIN`, the last superadmin cannot be demoted, and support impersonation is audited, one-time and reversible. Promote the first admin via SQL:
+  ```sql
+  UPDATE "User" SET role = 'SUPERADMIN' WHERE email = 'you@example.com';
+  ```
+  Effective capabilities (role + active plan) are computed in `src/lib/capabilities.ts`.
+
 ## Contributing
 
 We welcome contributions:

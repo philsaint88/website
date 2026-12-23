@@ -7,6 +7,7 @@ import { requireUser, getOwnedSite } from '@/lib/authz'
 import { nodeTreeSchema, siteSnapshotSchema, type BuilderNode } from '@/components/builder/types'
 import { generateUniqueSiteSlug } from '@/lib/slug'
 import { getUserAllowedFeatures } from '@/lib/billing'
+import { logAudit } from '@/lib/audit'
 import { normalizePagePath } from '@/lib/pages'
 import { logger } from '@/lib/logger'
 import { recordMetric } from '@/lib/metrics'
@@ -264,6 +265,13 @@ export async function publishSite({ siteId }: { siteId: string }): Promise<Publi
     }
     revalidatePath('/dashboard')
     recordMetric('publish', 'success', { requestId, siteId: site.id, slug })
+    await logAudit({
+      actorId: user.id,
+      action: 'site.publish',
+      targetType: 'site',
+      targetId: site.id,
+      metadata: { slug, pages: snapshotPages.length }
+    })
     return { ok: true, slug }
   } catch (error) {
     recordMetric('publish', 'failure', { requestId, siteId, reason: 'error' })
@@ -294,6 +302,13 @@ export async function unpublishSite({ siteId }: { siteId: string }): Promise<Unp
       }
     }
     revalidatePath('/dashboard')
+    await logAudit({
+      actorId: user.id,
+      action: 'site.unpublish',
+      targetType: 'site',
+      targetId: site.id,
+      metadata: { slug: site.slug }
+    })
     return { ok: true }
   } catch (error) {
     logger.error('unpublish_site_failed', { requestId, siteId, error })
@@ -340,6 +355,13 @@ export async function restoreVersion({
       select: { updatedAt: true }
     })
 
+    await logAudit({
+      actorId: user.id,
+      action: 'site.version_restore',
+      targetType: 'site',
+      targetId: site.id,
+      metadata: { versionId }
+    })
     // Return the new concurrency token so the next autosave does not treat this
     // restore as a conflicting edit from another session.
     return { ok: true, nodes: root.nodes, updatedAt: page.updatedAt.toISOString() }

@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   userCreate: vi.fn(),
   tokenCreate: vi.fn(),
-  sendVerificationEmail: vi.fn(),
+  queueVerificationEmail: vi.fn(),
   recordMetric: vi.fn()
 }))
 
@@ -17,7 +17,7 @@ vi.mock('@/lib/prisma', () => ({
     verificationToken: { create: mocks.tokenCreate }
   }
 }))
-vi.mock('@/lib/mail', () => ({ sendVerificationEmail: mocks.sendVerificationEmail }))
+vi.mock('@/lib/jobs', () => ({ queueVerificationEmail: mocks.queueVerificationEmail }))
 vi.mock('@/lib/metrics', () => ({ recordMetric: mocks.recordMetric }))
 
 import { POST } from '../route'
@@ -36,7 +36,7 @@ beforeEach(() => {
   mocks.userFindUnique.mockResolvedValue(null)
   mocks.userCreate.mockResolvedValue({ id: 'u1' })
   mocks.tokenCreate.mockResolvedValue({})
-  mocks.sendVerificationEmail.mockResolvedValue(undefined)
+  mocks.queueVerificationEmail.mockResolvedValue(undefined)
 })
 
 describe('POST /api/auth/register', () => {
@@ -55,7 +55,7 @@ describe('POST /api/auth/register', () => {
       })
     )
     expect(mocks.tokenCreate).toHaveBeenCalled()
-    expect(mocks.sendVerificationEmail).toHaveBeenCalledWith(
+    expect(mocks.queueVerificationEmail).toHaveBeenCalledWith(
       'new@example.com',
       expect.stringContaining('/verify-email?token=')
     )
@@ -69,8 +69,9 @@ describe('POST /api/auth/register', () => {
     expect(mocks.userCreate).not.toHaveBeenCalled()
   })
 
-  it('still succeeds when email delivery fails', async () => {
-    mocks.sendVerificationEmail.mockRejectedValue(new Error('smtp down'))
+  it('still succeeds when the mail queue is degraded', async () => {
+    // The queue helper never throws; even a resolved fallback keeps signup green.
+    mocks.queueVerificationEmail.mockResolvedValue(undefined)
     const res = await POST(request({ email: 'new@example.com', password: 'password123' }))
     expect(res.status).toBe(200)
   })

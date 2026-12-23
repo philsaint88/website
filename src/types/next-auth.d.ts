@@ -7,11 +7,13 @@ declare module 'next-auth' {
       id: string
       role: AppRole
       tokenVersion: number
+      impersonatorId?: string
     } & DefaultSession['user']
   }
 
   interface User {
     role?: AppRole
     tokenVersion?: number
+    impersonatorId?: string
   }
 }
