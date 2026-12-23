@@ -21,6 +21,35 @@ test.describe('builder', () => {
     await expect(page.getByRole('button', { name: 'Close' })).toBeVisible()
   })
 
+  test('previews the page at each breakpoint', async ({ page }) => {
+    await page.goto('/builder')
+    await page.getByRole('button', { name: 'Preview' }).click()
+    const mobile = page.getByRole('button', { name: 'mobile', exact: true })
+    await mobile.click()
+    await expect(mobile).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('edits a block directly on the canvas', async ({ page }) => {
+    await page.goto('/builder')
+
+    await page.getByRole('button', { name: 'Add Text block' }).focus()
+    await page.keyboard.press('Enter')
+
+    // The freshly added block is selected; double-clicking it starts inline editing.
+    const canvas = page.getByRole('region', { name: 'Canvas' })
+    await canvas.getByRole('button', { name: 'Select text block', pressed: true }).dblclick()
+
+    const editor = page.getByRole('textbox', { name: 'Edit text' })
+    await expect(editor).toBeVisible()
+    await page.keyboard.press('Control+a')
+    const unique = `Inline edit ${Date.now()}`
+    await page.keyboard.type(unique)
+
+    // Clicking away commits the edit back to the canvas.
+    await page.getByRole('heading', { name: 'Builder' }).click()
+    await expect(canvas.getByText(unique)).toBeVisible()
+  })
+
   test('builds and saves a block using the keyboard only', async ({ page }) => {
     await page.goto('/builder')
 
@@ -36,7 +65,7 @@ test.describe('builder', () => {
     ).toBeVisible()
 
     // Edit its content and confirm the change is persisted (autosave).
-    await page.getByLabel('Content').fill('Hello from the keyboard')
+    await page.getByLabel('Paragraph').fill('Hello from the keyboard')
     await expect(page.getByText('All changes saved')).toBeVisible({ timeout: 15_000 })
   })
 

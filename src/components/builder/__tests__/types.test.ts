@@ -4,6 +4,7 @@ import {
   builderNodeSchema,
   nodeTypeSchema,
   createNode,
+  cloneNode,
   PALETTE_ITEMS,
   type NodeType
 } from '../types'
@@ -26,7 +27,15 @@ describe('nodeTreeSchema', () => {
 
 describe('builderNodeSchema', () => {
   it('rejects unknown node types', () => {
-    expect(builderNodeSchema.safeParse({ id: 'a', type: 'video', props: {} }).success).toBe(false)
+    expect(builderNodeSchema.safeParse({ id: 'a', type: 'carousel', props: {} }).success).toBe(
+      false
+    )
+  })
+
+  it('accepts every block type in the library', () => {
+    for (const type of nodeTypeSchema.options) {
+      expect(builderNodeSchema.safeParse({ id: 'a', type, props: {} }).success).toBe(true)
+    }
   })
 
   it('defaults `props` to an empty object', () => {
@@ -45,6 +54,24 @@ describe('createNode', () => {
     for (const item of PALETTE_ITEMS) {
       expect(builderNodeSchema.safeParse(createNode(item.type)).success).toBe(true)
     }
+  })
+})
+
+describe('cloneNode', () => {
+  it('keeps the type and content but issues a fresh id', () => {
+    const original = createNode('heading')
+    original.props.content = 'Original'
+    const copy = cloneNode(original)
+    expect(copy.type).toBe('heading')
+    expect(copy.props).toMatchObject({ content: 'Original' })
+    expect(copy.id).not.toBe(original.id)
+  })
+
+  it('does not alias the original props', () => {
+    const original = createNode('text')
+    const copy = cloneNode(original)
+    copy.props.content = 'Changed'
+    expect(original.props.content).not.toBe('Changed')
   })
 })
 

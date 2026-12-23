@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ButtonLink } from '@/components/ui/Button'
 import { Logo } from '@/components/brand/Logo'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 export function SiteHeader() {
   return (
@@ -19,6 +20,7 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <ButtonLink href="/signin" variant="ghost" size="sm">
             Sign in
           </ButtonLink>

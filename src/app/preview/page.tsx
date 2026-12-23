@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { notFound, redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser, getOwnedSite } from '@/lib/authz'
 import { nodeTreeSchema, type BuilderNode } from '@/components/builder/types'
+import { BlockView } from '@/components/builder/BlockView'
 import { Logo } from '@/components/brand/Logo'
 import { ButtonLink } from '@/components/ui/Button'
 
@@ -82,7 +82,7 @@ export default async function PreviewPage({
             ) : (
               <div className="mx-auto max-w-2xl space-y-6">
                 {nodes.map((node) => (
-                  <RenderNode key={node.id} node={node} />
+                  <BlockView key={node.id} node={node} surface="published" />
                 ))}
               </div>
             )}
@@ -91,30 +91,4 @@ export default async function PreviewPage({
       </main>
     </div>
   )
-}
-
-function RenderNode({ node }: { node: BuilderNode }) {
-  const props = node.props
-  if (node.type === 'text') {
-    return <p className="text-lg leading-relaxed text-slate-200">{props.content ?? 'Text'}</p>
-  }
-  if (node.type === 'button') {
-    return (
-      <button className="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-medium text-white shadow-glow">
-        {props.label ?? 'Button'}
-      </button>
-    )
-  }
-  if (node.type === 'image') {
-    return (
-      <Image
-        className="rounded-2xl border border-line/10"
-        src={props.src ?? 'https://via.placeholder.com/600'}
-        alt={props.alt ?? 'Image'}
-        width={600}
-        height={360}
-      />
-    )
-  }
-  return null
 }

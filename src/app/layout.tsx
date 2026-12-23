@@ -2,6 +2,7 @@ import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { siteConfig, siteUrl } from '@/lib/site'
+import { themeScript } from '@/components/theme/theme'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -40,8 +41,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen">{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen">
+        {/* Applies the persisted theme before the app paints (no flash). It only
+            ever adds `.light`; dark is the untouched default. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {children}
+      </body>
     </html>
   )
 }

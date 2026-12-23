@@ -2,6 +2,7 @@ import { signOut } from '@/auth'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/brand/Logo'
 import { AppNav } from '@/components/layout/AppNav'
+import { ThemeToggle } from '@/components/theme/ThemeToggle'
 
 export function AppHeader({ email }: { email?: string | null }) {
   return (
@@ -12,6 +13,7 @@ export function AppHeader({ email }: { email?: string | null }) {
           <AppNav />
         </div>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {email && (
             <span className="hidden max-w-[16rem] truncate text-sm text-slate-400 md:inline">
               {email}

@@ -173,6 +173,7 @@ Next.js 16 proxy guard:
 - Tailwind CSS UI with modern styles
 - TypeScript, ESLint 9 flat config, Vitest unit tests, Playwright E2E tests
 - Observability: structured JSON logs with per-request ids and countable business metrics (signup / publish / checkout)
+- Light/dark theming driven by CSS-variable design tokens — a token swap, not a per-component rewrite
 - Path alias support with `@/*`
 
 ## Billing
@@ -181,6 +182,23 @@ Next.js 16 proxy guard:
 - The webhook at `src/app/api/webhooks/stripe/route.ts` verifies the signature, then claims each event id in the `ProcessedWebhookEvent` table — a replay is a no‑op (unique‑constraint violation), and a failed handler releases the claim so Stripe retries.
 - Handled events: `checkout.session.completed` (activate + store `stripeCustomerId`/`stripeSubscriptionId`), `customer.subscription.updated` (status + `currentPeriodEnd`), `customer.subscription.deleted` (→ `canceled`), `invoice.payment_failed` (→ `past_due`).
 - Access checks live in `src/lib/billing.ts` (`isSubscriptionActive`, `getUserAllowedFeatures`); a lapsed period falls back to the free feature set.
+
+## Builder blocks & templates
+
+- **Block library** — ten block types ship out of the box: `heading`, `text`, `button`, `image`, `list`, `divider`, `spacer`, `quote`, `video` and `hero`. Adding one is a data change, not a new renderer/validator branch: `src/components/builder/types.ts` holds the flat `nodePropsSchema`, the `BLOCK_SPECS` table (label, icon, inspector fields, `premium` flag) and the `createNode` defaults, and the palette, inspector and validator all derive from it.
+- **One renderer, four surfaces** — `src/components/builder/BlockView.tsx` renders every block for the editor canvas, the preview overlay, the preview page and the published `/<slug>` page through a `surface: 'editor' | 'published'` prop, so the surfaces can never drift. Video URLs are normalized to embed URLs by `toEmbedUrl` and never injected as third‑party iframes into the editor.
+- **Spec‑driven inspector** — `src/components/builder/Inspector.tsx` renders controls from each block's `fields`, so every block type gets an editor for free.
+- **Plans gate blocks** — `FREE_FEATURES` (`src/lib/billing.ts`) is derived from `FREE_BLOCK_TYPES`, i.e. every non‑premium block. `quote`, `video` and `hero` are premium, hidden from the free palette and unlocked by a paid plan.
+- **Template library** — `prisma/seed.ts` seeds the Basic / Pro / Enterprise plans plus a set of templates (`Starter Landing`, `Personal Portfolio`, `Simple Blog Post`, `SaaS Product`, `Consultant Business`, `Conference Event`) assembled from the blocks. Applying a template at `/templates` validates its node tree with `nodeTreeSchema` and copies it into a new site.
+- **Direct manipulation** — the canvas is a `@dnd-kit` sortable list: drag a block by its handle to reorder, or use the up/down, duplicate and remove controls in each block's toolbar. Duplicate copies the block (fresh id) directly below the original and selects it.
+- **Inline on‑canvas editing** — blocks whose spec declares an `inline` field (`heading`, `text`, `button`, `quote`, `hero`) can be edited in place: double‑click a selected block to edit its primary text, `Enter` commits a single‑line value, `Escape` cancels, and clicking away commits. The editable region writes `textContent` (plain text only — no HTML/XSS surface) and leaves an unchanged edit untouched, so it never adds a phantom undo step. The client hook lives in its own `'use client'` module (`EditableText.tsx`) so `BlockView` stays a Server Component on published pages.
+- **Responsive preview** — the preview overlay has a desktop / tablet / mobile toggle that frames the page at each breakpoint width.
+
+## Design system
+
+- **Tokens** — every color, radius and shadow is a CSS custom property declared once in `src/app/globals.css` (`:root` holds the dark values, `.light` overrides them) and exposed to Tailwind via `rgb(var(--token) / <alpha-value>)` in `tailwind.config.ts`. Utilities such as `bg-ink-950`, `text-slate-400`, `border-line/10`, `bg-surface/[0.03]` and `text-strong` all resolve through those variables, so **switching themes is a variable swap, not a per-component rewrite** — no component knows which theme is active. The only literal color is `text-white` on the fixed indigo→violet gradient buttons, which reads correctly in both themes.
+- **Theming** — dark is the default and light is just the `.light` class on `<html>`. `themeScript` (`src/components/theme/theme.ts`) is inlined by the root layout and applies the persisted choice (`localStorage['foundry-theme']`) before first paint to avoid a flash. `<ThemeToggle>` (`src/components/theme/ThemeToggle.tsx`, mounted in `SiteHeader` and `AppHeader`) flips the class, updates the `theme-color` meta tag and persists the choice. Verified by `e2e/theme.spec.ts` (flip + persistence) and the light-theme pass of `e2e/a11y.spec.ts`.
+- **Shared components** — `Button` / `ButtonLink` (`src/components/ui/Button.tsx`), `Logo` (`src/components/brand/Logo.tsx`), the header/nav shells `SiteHeader` / `AppHeader` / `AppNav`, and the builder UI under `src/components/builder/`. Component styles (`surface`, `glass`, `field`, `grid-lines`, `gradient-text`) live in the `@layer components` block of `globals.css`.
 
 ## Observability
 

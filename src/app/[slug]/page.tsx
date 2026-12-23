@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { prisma } from '@/lib/prisma'
-import { siteSnapshotSchema, type BuilderNode } from '@/components/builder/types'
+import { siteSnapshotSchema } from '@/components/builder/types'
+import { BlockView } from '@/components/builder/BlockView'
 
 // Published sites are cached and only refreshed when a publish/unpublish action
 // revalidates this path.
@@ -73,7 +73,7 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
     <main className="min-h-screen">
       <div className="container mx-auto max-w-3xl space-y-8 px-6 py-20">
         {nodes.map((node) => (
-          <PublishedNode key={node.id} node={node} />
+          <BlockView key={node.id} node={node} surface="published" />
         ))}
       </div>
       <footer className="container mx-auto max-w-3xl px-6 pb-16">
@@ -87,32 +87,4 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
       </footer>
     </main>
   )
-}
-
-function PublishedNode({ node }: { node: BuilderNode }) {
-  const props = node.props
-  if (node.type === 'text') {
-    return <p className="text-xl leading-relaxed text-slate-100">{props.content ?? ''}</p>
-  }
-  if (node.type === 'button') {
-    return (
-      <div>
-        <span className="inline-flex items-center rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-6 py-3 text-base font-medium text-white shadow-glow">
-          {props.label ?? 'Button'}
-        </span>
-      </div>
-    )
-  }
-  if (node.type === 'image') {
-    return (
-      <Image
-        className="w-full rounded-2xl border border-line/10"
-        src={props.src ?? 'https://via.placeholder.com/1200'}
-        alt={props.alt ?? ''}
-        width={1200}
-        height={675}
-      />
-    )
-  }
-  return null
 }

@@ -226,6 +226,63 @@ Current webhook handles only `checkout.session.completed`.
 > Stripe-id indexes. The builder's History sidebar restores any snapshot into
 > the draft via `restoreVersion` in `src/app/builder/actions.ts`.
 
+### 1.6 Block & template library
+
+A builder that offers three block types (text / button / image) cannot express a
+real marketing site, and the seed shipped a single `Basic` plan with no usable
+templates.
+
+- Expand the block library and make it spec-driven: one table drives the palette,
+  the inspector and the validator.
+- Render every block through one surface-aware component so the editor, preview
+  and published page can never drift.
+- Seed real plans (Basic / Pro / Enterprise) and a template library assembled
+  from the blocks, gated by plan.
+
+**Acceptance criteria**
+
+- [x] The palette ships ten block types; adding one is a data change, not a new renderer.
+- [x] Premium blocks are hidden from the free palette and unlocked by a paid plan.
+- [x] Seeded templates apply into a new site and render on both `/` and `/<slug>`.
+
+> **Implemented.** `src/components/builder/types.ts` holds `BLOCK_SPECS` (10
+> blocks: heading, text, button, image, list, divider, spacer, quote, video,
+> hero) and the flat `nodePropsSchema`; `BlockView.tsx` renders all of them for
+> the editor / preview / published surfaces and `Inspector.tsx` derives the edit
+> controls from each spec. `FREE_FEATURES` (`src/lib/billing.ts`) now derives from
+> `FREE_BLOCK_TYPES`. `prisma/seed.ts` seeds Basic / Pro / Enterprise plus six
+> templates (Starter Landing, Personal Portfolio, Simple Blog Post, SaaS Product,
+> Consultant Business, Conference Event).
+
+---
+
+### 1.7 Editor interactions
+
+The canvas was add-only: blocks could be dropped in but not reordered, copied or
+edited in place, and the preview offered no way to check a page at a smaller
+size.
+
+- Let blocks be reordered on the canvas and through per-block move controls.
+- Allow duplicating and removing a block without leaving the canvas.
+- Edit a block's primary text directly on the canvas, committing as plain text.
+- Preview the page at desktop / tablet / mobile widths.
+
+**Acceptance criteria**
+
+- [x] Blocks reorder by drag or the up/down controls, and the order persists.
+- [x] Duplicate inserts a fresh-id copy below the source and selects it.
+- [x] Inline edits commit on Enter/blur, cancel on Escape, and never store HTML.
+- [x] The preview overlay frames the page at each breakpoint width.
+
+> **Implemented.** `BuilderCanvas.tsx` wraps the blocks in a `@dnd-kit`
+> `SortableContext` with a drag handle plus an action toolbar (move up/down,
+> duplicate, remove); `BuilderClient.tsx` reorders with `arrayMove` and clones
+> with `cloneNode`. `EditableText.tsx` is a `'use client'` contentEditable span
+> that writes back `textContent`, keeping `BlockView.tsx` server-safe for the
+> published page, and an unchanged edit is a no-op. Covered by
+> `canvas.test.tsx` (eight unit tests) and the inline-edit and preview-width
+> flows in `e2e/builder.spec.ts`.
+
 ---
 
 ## Tier 2 — Engineering Rigor `P2`
@@ -252,7 +309,19 @@ Current webhook handles only `checkout.session.completed`.
 **Acceptance criteria**
 
 - [x] `npm run test:e2e` actually runs (config + specs exist).
-- [ ] The critical path (register → verify → build → publish) is covered end-to-end in CI.
+- [x] The critical path (register → verify → build → publish) is covered end-to-end in CI.
+
+> **Implemented.** `e2e/critical-path.spec.ts` walks the whole flow in one test:
+> it registers a fresh user through the signup form, reads the verification
+> token straight from the database (SMTP is not configured under test), follows
+> the `/verify-email` link, signs in, builds a block in `/builder`, publishes,
+> and asserts the content renders on the public `/<slug>` page. A new `e2e` job
+> in `ci.yml` provisions a `postgres:16` service container, applies migrations,
+> seeds, installs Chromium, and runs the Playwright suite — so CI now exercises
+> the full stack end-to-end rather than only typecheck/lint/unit/build. The same
+> container also runs the route-handler integration suite (`npm run
+test:integration`), which closes the "Postgres service container for
+> integration tests" part of 2.1.
 
 ### 2.3 Formatting & hooks
 
@@ -373,8 +442,22 @@ Current webhook handles only `checkout.session.completed`.
 
 **Acceptance criteria**
 
-- [ ] Theming is a token swap, not a per-component rewrite.
-- [ ] Every core screen renders correctly in both themes.
+- [x] Theming is a token swap, not a per-component rewrite.
+- [x] Every core screen renders correctly in both themes.
+
+> **Implemented.** All colors/radii/shadows are CSS custom properties in
+> `src/app/globals.css` (`:root` = dark, `.light` = override) referenced from
+> `tailwind.config.ts` through `rgb(var(--token) / <alpha-value>)`; no raw
+> Tailwind palette classes remain in `src/`, so a theme change is a pure variable
+> swap. The gap was that nothing was wired up: `themeScript`
+> (`src/components/theme/theme.ts`) is now inlined by the root layout (with
+> `suppressHydrationWarning` on `<html>`) to apply the persisted choice before
+> first paint, and `<ThemeToggle>` is mounted in `SiteHeader` and `AppHeader` —
+> it flips `.light`, updates `theme-color` and persists to
+> `localStorage['foundry-theme']`. Covered by `e2e/theme.spec.ts` (flip +
+> persistence) and the light-theme pass of `e2e/a11y.spec.ts` (both themes on
+> `/`, `/signin`, `/signup`). Components are documented in the README's
+> "Design system" section.
 
 ### 3.5 UX completeness
 

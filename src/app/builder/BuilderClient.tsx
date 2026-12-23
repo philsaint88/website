@@ -1,18 +1,21 @@
 'use client'
-import { useRef, useState, type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Link from 'next/link'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { arrayMove } from '@dnd-kit/sortable'
 import clsx from 'clsx'
 import { Palette } from '@/components/builder/Palette'
 import { BuilderCanvas } from '@/components/builder/BuilderCanvas'
 import { Preview } from '@/components/builder/Preview'
+import { Inspector } from '@/components/builder/Inspector'
 import {
+  cloneNode,
   createNode,
+  getBlockSpec,
   type BuilderNode,
   type BuilderNodeProps,
   type NodeType
 } from '@/components/builder/types'
-import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/validation'
 import { savePage, publishSite, unpublishSite, restoreVersion } from './actions'
 
 type Status = 'idle' | 'saving' | 'saved' | 'error'
@@ -24,6 +27,11 @@ type NodeHistory = { past: BuilderNode[][]; present: BuilderNode[]; future: Buil
 
 /** How many canvas operations can be undone. */
 const MAX_HISTORY = 50
+
+/** Preview frame widths, so a page can be checked at each breakpoint. */
+const DEVICE_WIDTHS = { desktop: '100%', tablet: '768px', mobile: '390px' } as const
+type Device = keyof typeof DEVICE_WIDTHS
+const DEVICES: Device[] = ['desktop', 'tablet', 'mobile']
 
 export function BuilderClient({
   initialNodes,
@@ -51,6 +59,9 @@ export function BuilderClient({
   })
   const nodes = nodeHistory.present
   const [selectedId, setSelectedId] = useState<string | null>(initialNodes[0]?.id ?? null)
+  // Block currently being edited in place on the canvas (a spec-declared field).
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [device, setDevice] = useState<Device>('desktop')
   const [status, setStatus] = useState<Status>('idle')
   const [saveError, setSaveError] = useState('')
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -163,20 +174,64 @@ export function BuilderClient({
   }
 
   function onDragEnd(event: DragEndEvent) {
-    const type = event.active?.data?.current?.type as NodeType | undefined
-    if (event.over?.id === 'canvas' && type) {
+    const { active, over } = event
+    if (!over) return
+    const type = active.data?.current?.type as NodeType | undefined
+    // A palette item dropped anywhere on the canvas appends a new block.
+    if (type) {
       addNode(type)
+      return
     }
+    // Otherwise an existing block is being dragged to a new position.
+    if (active.id === over.id) return
+    const from = nodes.findIndex((n) => n.id === active.id)
+    const to = nodes.findIndex((n) => n.id === over.id)
+    if (from === -1 || to === -1) return
+    update(arrayMove(nodes, from, to))
+    setAnnouncement('Reordered blocks.')
   }
 
   function removeNode(id: string) {
     update(nodes.filter((n) => n.id !== id))
     if (selectedId === id) setSelectedId(null)
+    if (editingId === id) setEditingId(null)
     setAnnouncement('Block removed.')
   }
 
   function setProps(id: string, patch: Partial<BuilderNodeProps>) {
     update(nodes.map((n) => (n.id === id ? { ...n, props: { ...n.props, ...patch } } : n)))
+  }
+
+  /** Reorder a block by one slot (the toolbar's up/down controls). */
+  function moveNode(id: string, direction: -1 | 1) {
+    const index = nodes.findIndex((n) => n.id === id)
+    const target = index + direction
+    if (index === -1 || target < 0 || target >= nodes.length) return
+    const next = [...nodes]
+    const [moved] = next.splice(index, 1)
+    next.splice(target, 0, moved)
+    update(next)
+    setAnnouncement(`Moved ${getBlockSpec(moved.type).label} block.`)
+  }
+
+  /** Copy a block, drop the copy right below the original, and select it. */
+  function duplicateNode(id: string) {
+    const index = nodes.findIndex((n) => n.id === id)
+    if (index === -1) return
+    const copy = cloneNode(nodes[index])
+    update([...nodes.slice(0, index + 1), copy, ...nodes.slice(index + 1)])
+    setSelectedId(copy.id)
+    setAnnouncement(`Duplicated ${getBlockSpec(copy.type).label} block.`)
+  }
+
+  /** Enter on-canvas editing for a block whose spec declares an inline field. */
+  function startEdit(id: string) {
+    setSelectedId(id)
+    setEditingId(id)
+  }
+
+  function endEdit() {
+    setEditingId(null)
   }
 
   async function onPublish() {
@@ -513,8 +568,14 @@ export function BuilderClient({
             <BuilderCanvas
               nodes={nodes}
               selectedId={selectedId}
+              editingId={editingId}
               onSelect={setSelectedId}
               onRemove={removeNode}
+              onMove={moveNode}
+              onDuplicate={duplicateNode}
+              onStartEdit={startEdit}
+              onEndEdit={endEdit}
+              onInlineChange={setProps}
             />
           </section>
 
@@ -541,11 +602,33 @@ export function BuilderClient({
             aria-label="Site preview"
             className="surface w-full max-w-3xl overflow-hidden rounded-4xl p-2 shadow-glow"
           >
-            <div className="flex items-center justify-between px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 px-3 py-2.5">
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" />
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+              </div>
+              <div
+                role="group"
+                aria-label="Preview width"
+                className="flex items-center gap-0.5 rounded-lg border border-line/10 bg-surface/[0.02] p-0.5"
+              >
+                {DEVICES.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setDevice(option)}
+                    aria-pressed={device === option}
+                    className={clsx(
+                      'inline-flex h-7 items-center rounded-md px-2.5 text-xs capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60',
+                      device === option
+                        ? 'bg-surface/10 text-slate-100'
+                        : 'text-slate-400 hover:text-slate-200'
+                    )}
+                  >
+                    {option}
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
@@ -557,151 +640,16 @@ export function BuilderClient({
               </button>
             </div>
             <div className="max-h-[70vh] overflow-auto rounded-2xl bg-ink-900/70 px-8 py-10">
-              <Preview nodes={nodes} />
+              <div
+                className="mx-auto transition-[max-width] duration-300"
+                style={{ maxWidth: DEVICE_WIDTHS[device] }}
+              >
+                <Preview nodes={nodes} />
+              </div>
             </div>
           </div>
         </div>
       )}
-    </div>
-  )
-}
-
-function Inspector({
-  node,
-  onChange
-}: {
-  node: BuilderNode | null
-  onChange: (id: string, patch: Partial<BuilderNodeProps>) => void
-}) {
-  if (!node) {
-    return (
-      <p className="rounded-xl border border-dashed border-line/10 px-4 py-8 text-center text-sm text-slate-500">
-        Select a block on the canvas to edit its content.
-      </p>
-    )
-  }
-
-  return (
-    <div className="space-y-4">
-      <span className="inline-flex rounded-md bg-surface/5 px-2 py-0.5 text-[11px] uppercase tracking-wide text-slate-400">
-        {node.type}
-      </span>
-
-      {node.type === 'text' && (
-        <label className="block space-y-1.5">
-          <span className="text-sm text-slate-300">Content</span>
-          <textarea
-            className="field min-h-[7rem] resize-y"
-            value={node.props.content ?? ''}
-            onChange={(e) => onChange(node.id, { content: e.target.value })}
-          />
-        </label>
-      )}
-
-      {node.type === 'button' && (
-        <label className="block space-y-1.5">
-          <span className="text-sm text-slate-300">Label</span>
-          <input
-            className="field"
-            value={node.props.label ?? ''}
-            onChange={(e) => onChange(node.id, { label: e.target.value })}
-          />
-        </label>
-      )}
-
-      {node.type === 'image' && (
-        <>
-          <ImageUpload onUploaded={(url) => onChange(node.id, { src: url })} />
-          <label className="block space-y-1.5">
-            <span className="text-sm text-slate-300">Image URL</span>
-            <input
-              className="field"
-              value={node.props.src ?? ''}
-              onChange={(e) => onChange(node.id, { src: e.target.value })}
-            />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-sm text-slate-300">Alt text</span>
-            <input
-              className="field"
-              value={node.props.alt ?? ''}
-              onChange={(e) => onChange(node.id, { alt: e.target.value })}
-            />
-          </label>
-        </>
-      )}
-    </div>
-  )
-}
-
-const MAX_UPLOAD_MB = MAX_UPLOAD_BYTES / 1024 / 1024
-
-function ImageUpload({ onUploaded }: { onUploaded: (url: string) => void }) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    // Reset so selecting the same file again still fires a change event.
-    event.target.value = ''
-    if (!file) return
-
-    setError('')
-    if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
-      setError(`Unsupported image type. Use ${ALLOWED_IMAGE_TYPES.join(', ')}.`)
-      return
-    }
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setError(`Image must be ${MAX_UPLOAD_MB} MB or smaller.`)
-      return
-    }
-
-    setBusy(true)
-    try {
-      const body = new FormData()
-      body.append('file', file)
-      const res = await fetch('/api/uploads', { method: 'POST', body })
-      const data = (await res.json().catch(() => null)) as {
-        asset?: { url?: string }
-        error?: string
-      } | null
-      if (!res.ok || !data?.asset?.url) {
-        setError(data?.error ?? 'Upload failed.')
-        return
-      }
-      onUploaded(data.asset.url)
-    } catch {
-      setError('Upload failed. Check your connection and try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="space-y-1.5">
-      <span className="text-sm text-slate-300">Upload image</span>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={busy}
-          className="inline-flex h-9 items-center rounded-xl border border-line/15 px-3.5 text-sm text-slate-200 transition hover:border-line/25 hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-60"
-        >
-          {busy ? 'Uploading…' : 'Choose file'}
-        </button>
-        <span className="text-xs text-slate-500">
-          PNG, JPEG, WEBP, GIF · up to {MAX_UPLOAD_MB} MB
-        </span>
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={ALLOWED_IMAGE_TYPES.join(',')}
-        className="hidden"
-        onChange={onFile}
-      />
-      {error && <p className="text-xs text-rose-300">{error}</p>}
     </div>
   )
 }

@@ -1,21 +1,15 @@
 'use client'
 import { useDraggable } from '@dnd-kit/core'
-import { PALETTE_ITEMS, type NodeType } from './types'
-
-const icons: Record<NodeType, string> = {
-  text: 'M4 6h16M4 12h12M4 18h8',
-  button: 'M4 8h16v8H4z',
-  image: 'M4 5h16v14H4zM4 15l5-4 4 3 3-2 4 3'
-}
+import { PALETTE_ITEMS, getBlockSpec, type NodeType } from './types'
 
 export function Palette({
-  allowedTypes = ['text', 'button', 'image'],
+  allowedTypes,
   onAdd
 }: {
   allowedTypes?: string[]
   onAdd: (type: NodeType) => void
 }) {
-  const items = PALETTE_ITEMS.filter((item) => allowedTypes.includes(item.type))
+  const items = PALETTE_ITEMS.filter((item) => !allowedTypes || allowedTypes.includes(item.type))
   return (
     <div className="space-y-2.5">
       {items.map((item) => (
@@ -62,7 +56,7 @@ function Draggable({
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-500/20 to-fuchsia-500/20 text-indigo-300 ring-1 ring-inset ring-line/10">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
             <path
-              d={icons[type]}
+              d={getBlockSpec(type).icon}
               stroke="currentColor"
               strokeWidth="1.6"
               strokeLinecap="round"

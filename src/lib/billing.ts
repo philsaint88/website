@@ -1,7 +1,12 @@
 import { prisma } from '@/lib/prisma'
+import { FREE_BLOCK_TYPES } from '@/components/builder/types'
 
-/** Plan features granted when a user has no active subscription. */
-export const FREE_FEATURES = ['text', 'button', 'image'] as const
+/**
+ * Plan features granted when a user has no active subscription. Stays in sync
+ * with the block library: every non-premium block is free, premium blocks are
+ * unlocked by a paid plan.
+ */
+export const FREE_FEATURES: string[] = [...FREE_BLOCK_TYPES]
 
 export type SubscriptionState = {
   status: string
