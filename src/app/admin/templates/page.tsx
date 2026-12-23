@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { getAdminUser } from '@/lib/admin'
 import { Button } from '@/components/ui/Button'
+import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { createTemplate, updateTemplate, deleteTemplate } from './actions'
 
 export const metadata: Metadata = {
@@ -96,12 +97,13 @@ export default async function AdminTemplatesPage({
                 <h2 className="text-lg font-medium text-strong">{template.name}</h2>
                 <form action={deleteTemplate}>
                   <input type="hidden" name="templateId" value={template.id} />
-                  <button
+                  <ConfirmButton
                     type="submit"
+                    confirmText={`Delete template "${template.name}"?`}
                     className="rounded-lg border border-rose-400/30 px-3 py-1 text-xs text-rose-200 transition hover:bg-rose-500/10"
                   >
                     Delete template
-                  </button>
+                  </ConfirmButton>
                 </form>
               </div>
               <form action={updateTemplate} className="mt-4 space-y-4">

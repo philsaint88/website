@@ -5,7 +5,9 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { ButtonLink } from '@/components/ui/Button'
+import { ConfirmButton } from '@/components/ui/ConfirmButton'
 import { isSubscriptionActive } from '@/lib/billing'
+import { renameSite, deleteSite } from './actions'
 
 export const metadata: Metadata = { title: 'Dashboard', robots: { index: false, follow: false } }
 
@@ -17,13 +19,25 @@ const DASHBOARD_ERRORS: Record<string, string> = {
   'invalid-plan': 'That plan is not available for checkout.',
   checkout: 'We could not start checkout. Please try again.',
   billing: 'We could not open the billing portal. Please try again.',
-  'no-subscription': 'Subscribe to a paid plan before managing billing.'
+  'no-subscription': 'Subscribe to a paid plan before managing billing.',
+  'site-name': 'Enter a site name between 1 and 100 characters.',
+  'site-not-found': 'That site could not be found.'
+}
+
+const DASHBOARD_NOTICES: Record<string, string> = {
+  renamed: 'Site renamed.',
+  deleted: 'Site deleted.'
 }
 
 export default async function DashboardPage({
   searchParams
 }: {
-  searchParams: Promise<{ success?: string; canceled?: string; error?: string }>
+  searchParams: Promise<{
+    success?: string
+    canceled?: string
+    error?: string
+    notice?: string
+  }>
 }) {
   const query = await searchParams
   const user = await getCurrentUser()
@@ -72,19 +86,21 @@ export default async function DashboardPage({
   ]
   const completedSteps = checklist.filter((step) => step.done).length
 
-  const notice = query.success
+  const banner = query.success
     ? {
         tone: 'ok' as const,
         text: 'Payment received — your paid blocks and templates are unlocked.'
       }
     : query.canceled
       ? { tone: 'ok' as const, text: 'Checkout canceled. No charges were made.' }
-      : query.error
-        ? {
-            tone: 'error' as const,
-            text: DASHBOARD_ERRORS[query.error] ?? 'Something went wrong. Please try again.'
-          }
-        : null
+      : query.notice
+        ? { tone: 'ok' as const, text: DASHBOARD_NOTICES[query.notice] ?? 'Done.' }
+        : query.error
+          ? {
+              tone: 'error' as const,
+              text: DASHBOARD_ERRORS[query.error] ?? 'Something went wrong. Please try again.'
+            }
+          : null
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -108,16 +124,16 @@ export default async function DashboardPage({
           </ButtonLink>
         </div>
 
-        {notice && (
+        {banner && (
           <p
-            role={notice.tone === 'error' ? 'alert' : 'status'}
+            role={banner.tone === 'error' ? 'alert' : 'status'}
             className={
-              notice.tone === 'ok'
+              banner.tone === 'ok'
                 ? 'rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-200'
                 : 'rounded-xl border border-rose-400/25 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200'
             }
           >
-            {notice.text}
+            {banner.text}
           </p>
         )}
 
@@ -380,6 +396,38 @@ export default async function DashboardPage({
                       </Link>
                     )}
                   </div>
+                  <details className="mt-3 text-xs">
+                    <summary className="cursor-pointer text-slate-500 transition hover:text-slate-300">
+                      Manage
+                    </summary>
+                    <form action={renameSite} className="mt-2 flex items-center gap-2">
+                      <input type="hidden" name="siteId" value={s.id} />
+                      <input
+                        name="name"
+                        defaultValue={s.name}
+                        maxLength={100}
+                        required
+                        aria-label={`Site name for ${s.name}`}
+                        className="field h-8 min-w-0 flex-1 px-2 py-1 text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="h-8 shrink-0 rounded-lg border border-line/15 px-2.5 text-slate-200 transition hover:border-indigo-400/40 hover:text-indigo-200"
+                      >
+                        Rename
+                      </button>
+                    </form>
+                    <form action={deleteSite} className="mt-2">
+                      <input type="hidden" name="siteId" value={s.id} />
+                      <ConfirmButton
+                        type="submit"
+                        confirmText={`Delete "${s.name}"? It will be removed from the dashboard and unpublished.`}
+                        className="h-8 rounded-lg border border-rose-400/25 px-2.5 text-rose-200 transition hover:bg-rose-500/10"
+                      >
+                        Delete site
+                      </ConfirmButton>
+                    </form>
+                  </details>
                 </div>
               ))}
             </div>

@@ -42,6 +42,8 @@ export const checkoutSchema = z.object({
   planId: z.string().min(1).max(64)
 })
 
+export const siteNameSchema = z.string().trim().min(1, 'Site name is required').max(100)
+
 export const templateApplySchema = z.object({
   templateId: z.string().min(1).max(64)
 })

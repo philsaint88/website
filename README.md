@@ -253,6 +253,9 @@ Production/scale features added in P3:
 - **Storage & rate limiting** — set `STORAGE_DRIVER=s3` (+ `S3_*`) for S3-compatible uploads and `UPSTASH_REDIS_REST_URL/TOKEN` for shared rate limiting; both fall back to local disk / in-memory when unset (see `.env.example`).
 - **Backups & restore** — `npm run db:backup` writes a timestamped custom-format dump to `./backups` (or `BACKUP_DIR`); restore with `RESTORE_CONFIRM=yes npm run db:restore -- backups/<file>.dump`. `npm run cleanup:assets` removes aged orphan uploads.
 - **Audit log** — publish/unpublish/restore, domain changes, plan/template edits, role changes, impersonation and account deletion append rows to `AuditLog` (`src/lib/audit.ts`) and emit an `audit` log line.
+- **Data export & site lifecycle** — `GET /api/account/export` returns a JSON attachment of the signed-in user's profile, sites, page data, publish history, asset metadata and subscription (no secrets; rate limited). Dashboard sites can be renamed or soft-deleted (`deletedAt`, unpublished, custom domain released) via `src/app/dashboard/actions.ts`.
+- **Email & caching** — verification/password-reset emails include a branded HTML body plus a plain-text alternative (`src/lib/email-templates.ts`, all values escaped). Local uploads and `/placeholder.svg` are served with `Cache-Control: public, max-age=31536000, immutable`.
+- **CI drills** — the workflow includes a **backup & restore drill** (migrate → seed → `db:backup` → drop schema → guarded `db:restore` → row-count check) and a Docker image build of the `runner` target.
 - **Admin & RBAC** — `/admin` (Overview, Users, Plans, Templates, Audit log) is restricted to `ADMIN`/`SUPERADMIN`; role changes require `SUPERADMIN`, the last superadmin cannot be demoted, and support impersonation is audited, one-time and reversible. Promote the first admin via SQL:
   ```sql
   UPDATE "User" SET role = 'SUPERADMIN' WHERE email = 'you@example.com';

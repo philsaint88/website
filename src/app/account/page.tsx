@@ -8,7 +8,7 @@ import { removeUpload } from '@/lib/storage'
 import { logAudit } from '@/lib/audit'
 import { logger } from '@/lib/logger'
 import { AppHeader } from '@/components/layout/AppHeader'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonClass } from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'Account',
@@ -100,6 +100,19 @@ export default async function AccountPage({
             Signed in as a JWT session. Changing your password via the reset flow signs out other
             devices.
           </p>
+        </section>
+
+        <section className="surface p-6 sm:p-8">
+          <h2 className="text-lg font-medium text-strong">Export your data</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Download a JSON copy of your profile, sites, page content, publish history, uploaded
+            asset metadata and subscription.
+          </p>
+          {/* API download endpoint; a plain anchor is intended here. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/api/account/export" className={buttonClass({ variant: 'outline' }) + ' mt-4'}>
+            Download my data
+          </a>
         </section>
 
         <section className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.04] p-6 sm:p-8">
