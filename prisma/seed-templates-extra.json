@@ -1,0 +1,2622 @@
+[
+  {
+    "name": "Architecture Practice",
+    "category": "Architecture",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "6-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Discuss a project",
+          "content": "Architecture Practice"
+        }
+      },
+      {
+        "id": "6-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Discuss a project",
+          "content": "Spaces that make everyday life better",
+          "eyebrow": "Places with purpose",
+          "subtitle": "Architecture and interior design shaped by place, material and the people who will use it."
+        }
+      },
+      {
+        "id": "6-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "6-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Thoughtful from first sketch",
+          "entries": [
+            {
+              "body": "Homes shaped around light, rhythm and the way people live.",
+              "title": "Residential"
+            },
+            {
+              "body": "Flexible spaces that support focus, collaboration and change.",
+              "title": "Workplace"
+            },
+            {
+              "body": "Give existing buildings a useful next life with care and imagination.",
+              "title": "Adaptive reuse"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "6-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "A collaborative design journey",
+          "entries": [
+            {
+              "body": "Understand the site, ambition, budget and everyday needs.",
+              "title": "01 · Listen"
+            },
+            {
+              "body": "Test ideas, materials and layouts before committing to a direction.",
+              "title": "02 · Explore"
+            },
+            {
+              "body": "Coordinate the details from planning through to handover.",
+              "title": "03 · Realize"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "6-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Architecture",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "6-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Discuss a project",
+          "content": "Let’s make something considered",
+          "eyebrow": "Get started",
+          "subtitle": "Share your brief and we’ll arrange an initial conversation."
+        }
+      },
+      {
+        "id": "6-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Architecture Practice",
+          "subtitle": "Architecture and interior design shaped by place, material and the people who will use it."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Brightside Consulting",
+    "category": "Consulting",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "13-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Talk through a challenge",
+          "content": "Brightside Consulting"
+        }
+      },
+      {
+        "id": "13-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Talk through a challenge",
+          "content": "Turn your biggest challenge into a clear plan",
+          "eyebrow": "Make the next move count",
+          "subtitle": "Independent consulting for teams navigating growth, operational change and the decisions in between."
+        }
+      },
+      {
+        "id": "13-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "13-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Senior expertise. Practical outcomes.",
+          "entries": [
+            {
+              "body": "Find the strongest opportunities and focus resources where they matter.",
+              "title": "Growth strategy"
+            },
+            {
+              "body": "Clarify ownership, decision paths and the work that moves the business.",
+              "title": "Operating model"
+            },
+            {
+              "body": "Bring teams along and turn strategy into progress you can see.",
+              "title": "Change delivery"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "13-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Work that moves from insight to action",
+          "entries": [
+            {
+              "body": "Get precise about what is happening and what needs to change.",
+              "title": "01 · Frame the problem"
+            },
+            {
+              "body": "Bring evidence and the right people together around a clear direction.",
+              "title": "02 · Build the answer"
+            },
+            {
+              "body": "Work alongside your team to make the plan real.",
+              "title": "03 · Deliver the shift"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "13-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Consulting",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "13-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Talk through a challenge",
+          "content": "Bring us the hard question",
+          "eyebrow": "Get started",
+          "subtitle": "We’ll help you find the first useful answer."
+        }
+      },
+      {
+        "id": "13-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Brightside Consulting",
+          "subtitle": "Independent consulting for teams navigating growth, operational change and the decisions in between."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Capital Advisory",
+    "category": "Finance",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "5-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Book a discovery call",
+          "content": "Capital Advisory"
+        }
+      },
+      {
+        "id": "5-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Book a discovery call",
+          "content": "Build a financial future with intention",
+          "eyebrow": "Clarity for complex decisions",
+          "subtitle": "Independent planning for people and businesses ready to make their next decision well."
+        }
+      },
+      {
+        "id": "5-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "5-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Advice shaped around your goals",
+          "entries": [
+            {
+              "body": "Bring income, priorities and long-term plans into one useful view.",
+              "title": "Financial planning"
+            },
+            {
+              "body": "A disciplined approach aligned to your time horizon and comfort with risk.",
+              "title": "Investment strategy"
+            },
+            {
+              "body": "Make confident decisions across capital, growth and transition.",
+              "title": "Business advisory"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "5-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "A plan you can understand",
+          "entries": [
+            {
+              "body": "We listen to your priorities and review your current position.",
+              "title": "01 · Understand"
+            },
+            {
+              "body": "Together we shape a practical strategy around your goals.",
+              "title": "02 · Design"
+            },
+            {
+              "body": "Review progress regularly as life and business change.",
+              "title": "03 · Adjust"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "5-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Finance",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "5-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Book a discovery call",
+          "content": "Make your next decision with clarity",
+          "eyebrow": "Get started",
+          "subtitle": "Start with a focused conversation about where you want to go."
+        }
+      },
+      {
+        "id": "5-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Capital Advisory",
+          "subtitle": "Independent planning for people and businesses ready to make their next decision well."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Civic Technology",
+    "category": "Technology",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "20-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Talk with our team",
+          "content": "Civic Technology"
+        }
+      },
+      {
+        "id": "20-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Talk with our team",
+          "content": "Make complex services easier to use",
+          "eyebrow": "Technology that earns trust",
+          "subtitle": "Research, design and delivery for teams building more useful, inclusive and dependable digital services."
+        }
+      },
+      {
+        "id": "20-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "20-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Useful by default",
+          "entries": [
+            {
+              "body": "Understand real needs through observation, interviews and service data.",
+              "title": "Human-centered research"
+            },
+            {
+              "body": "Create consistent interfaces that work for more people and more contexts.",
+              "title": "Accessible design systems"
+            },
+            {
+              "body": "Ship secure, maintainable services teams can keep improving.",
+              "title": "Responsible engineering"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "20-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "From uncertainty to a useful service",
+          "entries": [
+            {
+              "body": "Map user needs, operational realities and the constraints around the service.",
+              "title": "01 · Understand the system"
+            },
+            {
+              "body": "Prototype and validate the riskiest assumptions with real people.",
+              "title": "02 · Test the direction"
+            },
+            {
+              "body": "Launch in manageable steps and use evidence to improve what follows.",
+              "title": "03 · Deliver and learn"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "20-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Technology",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "20-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Talk with our team",
+          "content": "Let’s make the service work better",
+          "eyebrow": "Get started",
+          "subtitle": "Bring us the user problem and the system around it."
+        }
+      },
+      {
+        "id": "20-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Civic Technology",
+          "subtitle": "Research, design and delivery for teams building more useful, inclusive and dependable digital services."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Clinical Practice",
+    "category": "Healthcare",
+    "plans": ["Basic", "Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "1-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Request an appointment",
+          "content": "Clinical Practice"
+        }
+      },
+      {
+        "id": "1-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Request an appointment",
+          "content": "Thoughtful care for every stage of life",
+          "eyebrow": "Care, made personal",
+          "subtitle": "Meet a care team that listens first, explains every step and makes it easier to feel well."
+        }
+      },
+      {
+        "id": "1-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "1-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Care that starts with you",
+          "entries": [
+            {
+              "body": "Everyday care, annual visits and a plan that reflects your whole health.",
+              "title": "Primary care"
+            },
+            {
+              "body": "Coordinated guidance that connects you to the right expertise.",
+              "title": "Specialist referrals"
+            },
+            {
+              "body": "Understand what comes next, who to contact and how we support you.",
+              "title": "Clear follow-up"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "1-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Getting started is straightforward",
+          "entries": [
+            {
+              "body": "Tell our team what kind of care you are looking for.",
+              "title": "01 · Reach out"
+            },
+            {
+              "body": "Share your goals and get time for the questions that matter.",
+              "title": "02 · Meet your clinician"
+            },
+            {
+              "body": "Leave with clear next steps and a team you can reach.",
+              "title": "03 · Build a plan"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "1-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Healthcare",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "1-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Request an appointment",
+          "content": "Let’s find the right next step",
+          "eyebrow": "Get started",
+          "subtitle": "Our care team can help you choose an appointment that works for you."
+        }
+      },
+      {
+        "id": "1-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Clinical Practice",
+          "subtitle": "Meet a care team that listens first, explains every step and makes it easier to feel well."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Craft & Build",
+    "category": "Construction",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "19-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Discuss your project",
+          "content": "Craft & Build"
+        }
+      },
+      {
+        "id": "19-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Discuss your project",
+          "content": "A better build starts with a better conversation",
+          "eyebrow": "Built carefully. Made to last.",
+          "subtitle": "Reliable renovations and new builds, delivered by a team that values the finish as much as the foundations."
+        }
+      },
+      {
+        "id": "19-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "19-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Good work at every stage",
+          "entries": [
+            {
+              "body": "A realistic scope, timeline and budget before work begins.",
+              "title": "Clear planning"
+            },
+            {
+              "body": "Experienced tradespeople who respect your home and the details.",
+              "title": "Trusted craft"
+            },
+            {
+              "body": "Regular updates and one accountable point of contact throughout.",
+              "title": "Open communication"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "19-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Know what happens next",
+          "entries": [
+            {
+              "body": "Talk through the space, your priorities and the practical constraints.",
+              "title": "01 · Walk the project"
+            },
+            {
+              "body": "Agree on materials, timing and a clear, itemized proposal.",
+              "title": "02 · Scope the work"
+            },
+            {
+              "body": "Keep the work coordinated and the site clean as the project progresses.",
+              "title": "03 · Build with care"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "19-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Construction",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "19-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Discuss your project",
+          "content": "Let’s build something that lasts",
+          "eyebrow": "Get started",
+          "subtitle": "Tell us what you have in mind and arrange a first site visit."
+        }
+      },
+      {
+        "id": "19-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Craft & Build",
+          "subtitle": "Reliable renovations and new builds, delivered by a team that values the finish as much as the foundations."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Fieldwork Fitness",
+    "category": "Fitness",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "10-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Find your programme",
+          "content": "Fieldwork Fitness"
+        }
+      },
+      {
+        "id": "10-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Find your programme",
+          "content": "Train for the life you want to live",
+          "eyebrow": "Strength for the long run",
+          "subtitle": "Expert coaching, well-designed programmes and a supportive community for progress that lasts."
+        }
+      },
+      {
+        "id": "10-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "10-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Strong foundations. Real progress.",
+          "entries": [
+            {
+              "body": "One-to-one support built around your starting point and schedule.",
+              "title": "Personal coaching"
+            },
+            {
+              "body": "Purposeful sessions with expert coaching and a team around you.",
+              "title": "Small group training"
+            },
+            {
+              "body": "Build the habits that help you move well, train consistently and recover.",
+              "title": "Recovery and mobility"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "10-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Start where you are",
+          "entries": [
+            {
+              "body": "Talk through your goals, experience and any questions.",
+              "title": "01 · Meet your coach"
+            },
+            {
+              "body": "Choose a programme that fits your life and keeps progress measurable.",
+              "title": "02 · Build your plan"
+            },
+            {
+              "body": "Get coaching and encouragement as your strength grows.",
+              "title": "03 · Keep moving forward"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "10-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Fitness",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "10-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Find your programme",
+          "content": "Your first session starts with a conversation",
+          "eyebrow": "Get started",
+          "subtitle": "Tell us what you want to work toward and we’ll help you begin."
+        }
+      },
+      {
+        "id": "10-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Fieldwork Fitness",
+          "subtitle": "Expert coaching, well-designed programmes and a supportive community for progress that lasts."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Gather & Grow",
+    "category": "Events",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "14-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Plan your event",
+          "content": "Gather & Grow"
+        }
+      },
+      {
+        "id": "14-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Plan your event",
+          "content": "Bring your people together, beautifully",
+          "eyebrow": "Make it a day worth remembering",
+          "subtitle": "Thoughtful planning and a distinctive setting for celebrations, gatherings and meaningful milestones."
+        }
+      },
+      {
+        "id": "14-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "14-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "The details make the day",
+          "entries": [
+            {
+              "body": "Flexible spaces designed to feel personal, welcoming and memorable.",
+              "title": "A distinctive setting"
+            },
+            {
+              "body": "Experienced planning support from the first conversation to the final toast.",
+              "title": "A team who cares"
+            },
+            {
+              "body": "Food, flow and small touches tailored to the people you are bringing together.",
+              "title": "Thoughtful hospitality"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "14-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "From first idea to last dance",
+          "entries": [
+            {
+              "body": "Share your occasion, guest list and what matters most.",
+              "title": "01 · Picture the day"
+            },
+            {
+              "body": "Choose the space, menu and atmosphere with our planning team.",
+              "title": "02 · Shape the details"
+            },
+            {
+              "body": "We take care of the details so you can enjoy the day.",
+              "title": "03 · Be in the moment"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "14-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Events",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "14-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Plan your event",
+          "content": "Let’s make a day of it",
+          "eyebrow": "Get started",
+          "subtitle": "Tell us what you are celebrating and we’ll help bring it to life."
+        }
+      },
+      {
+        "id": "14-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Gather & Grow",
+          "subtitle": "Thoughtful planning and a distinctive setting for celebrations, gatherings and meaningful milestones."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Good Ground",
+    "category": "Nonprofit",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "15-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Join the community",
+          "content": "Good Ground"
+        }
+      },
+      {
+        "id": "15-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Join the community",
+          "content": "Build a stronger future, together",
+          "eyebrow": "Local action. Lasting change.",
+          "subtitle": "We bring neighbors, local partners and practical resources together around the issues that shape daily life."
+        }
+      },
+      {
+        "id": "15-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "15-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Change starts close to home",
+          "entries": [
+            {
+              "body": "Local people define priorities and lead the work that affects them.",
+              "title": "Community-led work"
+            },
+            {
+              "body": "Connect residents with useful resources, skills and trusted partners.",
+              "title": "Practical support"
+            },
+            {
+              "body": "See what is happening, where support goes and what comes next.",
+              "title": "Open accountability"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "15-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Every contribution can move things forward",
+          "entries": [
+            {
+              "body": "Choose an issue, skill or activity that matters to you.",
+              "title": "01 · Find your place"
+            },
+            {
+              "body": "Connect with neighbors and partners already doing the work.",
+              "title": "02 · Meet the people"
+            },
+            {
+              "body": "Help shape practical action and share what is changing.",
+              "title": "03 · Make progress visible"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "15-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Nonprofit",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "15-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Join the community",
+          "content": "There is room for you here",
+          "eyebrow": "Get started",
+          "subtitle": "Volunteer, partner or support the work in a way that fits."
+        }
+      },
+      {
+        "id": "15-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Good Ground",
+          "subtitle": "We bring neighbors, local partners and practical resources together around the issues that shape daily life."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Independent Counsel",
+    "category": "Legal",
+    "plans": ["Basic", "Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "3-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Arrange a confidential call",
+          "content": "Independent Counsel"
+        }
+      },
+      {
+        "id": "3-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Arrange a confidential call",
+          "content": "A trusted legal partner for what comes next",
+          "eyebrow": "Clear counsel. Sound decisions.",
+          "subtitle": "Practical advice for founders, families and organizations navigating important decisions."
+        }
+      },
+      {
+        "id": "3-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "3-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Focused expertise, clear advice",
+          "entries": [
+            {
+              "body": "Commercial agreements, governance and day-to-day legal support.",
+              "title": "Business counsel"
+            },
+            {
+              "body": "A measured strategy to protect your position and move toward resolution.",
+              "title": "Dispute resolution"
+            },
+            {
+              "body": "Careful guidance for the personal matters with lasting consequences.",
+              "title": "Private client"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "3-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "A direct, discreet process",
+          "entries": [
+            {
+              "body": "Share the situation and understand where legal advice can help.",
+              "title": "01 · Initial conversation"
+            },
+            {
+              "body": "Agree on priorities, options, timing and a clear scope of work.",
+              "title": "02 · Define the strategy"
+            },
+            {
+              "body": "Receive responsive counsel and practical next steps throughout.",
+              "title": "03 · Move with confidence"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "3-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Legal",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "3-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Arrange a confidential call",
+          "content": "Start with a conversation",
+          "eyebrow": "Get started",
+          "subtitle": "A private first discussion helps us understand what you need."
+        }
+      },
+      {
+        "id": "3-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Independent Counsel",
+          "subtitle": "Practical advice for founders, families and organizations navigating important decisions."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Independent Retail",
+    "category": "Retail",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "12-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Explore the collection",
+          "content": "Independent Retail"
+        }
+      },
+      {
+        "id": "12-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Explore the collection",
+          "content": "Find useful things with a story",
+          "eyebrow": "Objects made to be kept",
+          "subtitle": "An independent collection of considered goods from makers who care about how things are made."
+        }
+      },
+      {
+        "id": "12-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "12-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Good choices, made easier",
+          "entries": [
+            {
+              "body": "Small studios and established names chosen for how they work.",
+              "title": "Makers we believe in"
+            },
+            {
+              "body": "Useful, lasting pieces made with thought for people and resources.",
+              "title": "Materials with purpose"
+            },
+            {
+              "body": "Real guidance on choosing, caring for and living with your purchase.",
+              "title": "Help when you need it"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "12-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "A more personal way to shop",
+          "entries": [
+            {
+              "body": "Browse an edited collection built for everyday use.",
+              "title": "01 · Find your piece"
+            },
+            {
+              "body": "Ask our team about fit, materials, care and delivery.",
+              "title": "02 · Get the details"
+            },
+            {
+              "body": "Choose pieces made to earn their place in your home.",
+              "title": "03 · Enjoy it for years"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "12-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Retail",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "12-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Explore the collection",
+          "content": "Find something worth keeping",
+          "eyebrow": "Get started",
+          "subtitle": "Explore the collection or visit us for a closer look."
+        }
+      },
+      {
+        "id": "12-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Independent Retail",
+          "subtitle": "An independent collection of considered goods from makers who care about how things are made."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Learning Studio",
+    "category": "Education",
+    "plans": ["Basic", "Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "4-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Browse programmes",
+          "content": "Learning Studio"
+        }
+      },
+      {
+        "id": "4-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Browse programmes",
+          "content": "Make your next skill your strongest one",
+          "eyebrow": "Learn with intention",
+          "subtitle": "Expert-led learning designed to turn curiosity into capability and ideas into confident work."
+        }
+      },
+      {
+        "id": "4-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Learning built for real life",
+          "entries": [
+            {
+              "body": "Learn from practitioners who do the work every day.",
+              "title": "Expert instructors"
+            },
+            {
+              "body": "Apply each idea through projects, feedback and guided practice.",
+              "title": "Useful by design"
+            },
+            {
+              "body": "Choose a programme that fits your goals and your schedule.",
+              "title": "Your pace, your path"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "4-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "A better way to build skills",
+          "entries": [
+            {
+              "body": "Find the programme that matches the work you want to do.",
+              "title": "01 · Choose a direction"
+            },
+            {
+              "body": "Work through focused lessons with expert feedback.",
+              "title": "02 · Learn by doing"
+            },
+            {
+              "body": "Leave with a portfolio of practical skills and next steps.",
+              "title": "03 · Put it to work"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "4-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Education",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "4-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Browse programmes",
+          "content": "Make room for what you can do next",
+          "eyebrow": "Get started",
+          "subtitle": "Explore the programmes and find the right place to begin."
+        }
+      },
+      {
+        "id": "4-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Learning Studio",
+          "subtitle": "Expert-led learning designed to turn curiosity into capability and ideas into confident work."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Maker Portfolio",
+    "category": "Creative",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "16-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "View selected work",
+          "content": "Maker Portfolio"
+        }
+      },
+      {
+        "id": "16-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "View selected work",
+          "content": "Make work people remember",
+          "eyebrow": "Independent creative practice",
+          "subtitle": "A selected body of work in identity, art direction and digital experiences for ambitious people."
+        }
+      },
+      {
+        "id": "16-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "16-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "From first thought to final form",
+          "entries": [
+            {
+              "body": "Distinctive systems with the range to work across every touchpoint.",
+              "title": "Visual identity"
+            },
+            {
+              "body": "A clear visual point of view for campaigns, products and places.",
+              "title": "Art direction"
+            },
+            {
+              "body": "Websites that balance expressive craft with useful, careful design.",
+              "title": "Digital experiences"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "16-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Good work starts with a good question",
+          "entries": [
+            {
+              "body": "Understand the brief, the audience and what needs to feel different.",
+              "title": "01 · Find the signal"
+            },
+            {
+              "body": "Develop a strong concept and test it across the right formats.",
+              "title": "02 · Explore the space"
+            },
+            {
+              "body": "Build a coherent experience with craft in every detail.",
+              "title": "03 · Make it matter"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "16-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Creative",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "16-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "View selected work",
+          "content": "Have something interesting in mind?",
+          "eyebrow": "Get started",
+          "subtitle": "Share the challenge, the ambition or the half-formed idea."
+        }
+      },
+      {
+        "id": "16-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Maker Portfolio",
+          "subtitle": "A selected body of work in identity, art direction and digital experiences for ambitious people."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Modern Farmstead",
+    "category": "Agriculture",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "17-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "See what is in season",
+          "content": "Modern Farmstead"
+        }
+      },
+      {
+        "id": "17-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "See what is in season",
+          "content": "Good food begins with good ground",
+          "eyebrow": "Grown with care, shared with purpose",
+          "subtitle": "A working farm growing seasonal produce with respect for the land, the people and the next generation."
+        }
+      },
+      {
+        "id": "17-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "17-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Rooted in the land",
+          "entries": [
+            {
+              "body": "Our harvest follows the soil, the weather and the natural growing cycle.",
+              "title": "Seasonal growing"
+            },
+            {
+              "body": "Careful inputs, healthier soil and better habitats are part of the work.",
+              "title": "Responsible practice"
+            },
+            {
+              "body": "Find our produce through market days, local shops and community boxes.",
+              "title": "Direct from the farm"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "17-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Follow the season with us",
+          "entries": [
+            {
+              "body": "Check what is growing and what will be ready next.",
+              "title": "01 · See the harvest"
+            },
+            {
+              "body": "Visit the farm stand or find a collection point nearby.",
+              "title": "02 · Choose how to shop"
+            },
+            {
+              "body": "Enjoy produce grown for flavor, freshness and the table.",
+              "title": "03 · Make good things"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "17-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Agriculture",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "17-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "See what is in season",
+          "content": "Come closer to where your food grows",
+          "eyebrow": "Get started",
+          "subtitle": "Visit the farm or find the next market day."
+        }
+      },
+      {
+        "id": "17-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Modern Farmstead",
+          "subtitle": "A working farm growing seasonal produce with respect for the land, the people and the next generation."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Neighbourhood Table",
+    "category": "Restaurant",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "9-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Reserve a table",
+          "content": "Neighbourhood Table"
+        }
+      },
+      {
+        "id": "9-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Reserve a table",
+          "content": "Come hungry. Leave part of the family.",
+          "eyebrow": "Seasonal food. Generous hospitality.",
+          "subtitle": "A neighborhood kitchen celebrating excellent ingredients, good company and unhurried evenings."
+        }
+      },
+      {
+        "id": "9-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "9-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "A table for every occasion",
+          "entries": [
+            {
+              "body": "Produce-led cooking that follows the market and the moment.",
+              "title": "A seasonal menu"
+            },
+            {
+              "body": "Private dining and generous shared plates for memorable occasions.",
+              "title": "Gather together"
+            },
+            {
+              "body": "Good relationships with the growers and makers behind every plate.",
+              "title": "From nearby"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "9-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Make an evening of it",
+          "entries": [
+            {
+              "body": "Book a date for dinner, a celebration or a long lunch.",
+              "title": "01 · Choose your table"
+            },
+            {
+              "body": "Our team will help you find a menu and a bottle to match.",
+              "title": "02 · Settle in"
+            },
+            {
+              "body": "Good food and good company are never in a hurry.",
+              "title": "03 · Stay a while"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "9-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Restaurant",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "9-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Reserve a table",
+          "content": "We saved you a seat",
+          "eyebrow": "Get started",
+          "subtitle": "Choose a time and we’ll take care of the welcome."
+        }
+      },
+      {
+        "id": "9-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Neighbourhood Table",
+          "subtitle": "A neighborhood kitchen celebrating excellent ingredients, good company and unhurried evenings."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Open Roads Travel",
+    "category": "Travel",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "11-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Explore journeys",
+          "content": "Open Roads Travel"
+        }
+      },
+      {
+        "id": "11-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Explore journeys",
+          "content": "Journeys that stay with you",
+          "eyebrow": "Go beyond the itinerary",
+          "subtitle": "Small-group and private trips designed with local insight, thoughtful pacing and room for discovery."
+        }
+      },
+      {
+        "id": "11-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "11-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Travel with more meaning",
+          "entries": [
+            {
+              "body": "Meet the makers, guides and communities who know a place best.",
+              "title": "Local knowledge"
+            },
+            {
+              "body": "Time to explore, rest and follow the moments you did not plan.",
+              "title": "Thoughtful pacing"
+            },
+            {
+              "body": "Careful coordination from your first idea to the journey home.",
+              "title": "Details handled"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "11-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Designed around how you want to travel",
+          "entries": [
+            {
+              "body": "Tell us what inspires you, when you can travel and who is coming.",
+              "title": "01 · Share your idea"
+            },
+            {
+              "body": "We build an itinerary around the places and experiences you value.",
+              "title": "02 · Shape the journey"
+            },
+            {
+              "body": "Travel with thoughtful support and local people by your side.",
+              "title": "03 · Go with confidence"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "11-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Travel",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "11-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Explore journeys",
+          "content": "Where would you like to go?",
+          "eyebrow": "Get started",
+          "subtitle": "Start with a conversation. We’ll help shape the rest."
+        }
+      },
+      {
+        "id": "11-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Open Roads Travel",
+          "subtitle": "Small-group and private trips designed with local insight, thoughtful pacing and room for discovery."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Property Collection",
+    "category": "Real Estate",
+    "plans": ["Basic", "Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "2-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Explore available homes",
+          "content": "Property Collection"
+        }
+      },
+      {
+        "id": "2-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Explore available homes",
+          "content": "Find a place that feels like yours",
+          "eyebrow": "Homes with a point of view",
+          "subtitle": "A considered collection of homes, with local guidance from the first viewing to the final signature."
+        }
+      },
+      {
+        "id": "2-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "2-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "A better way to move",
+          "entries": [
+            {
+              "body": "Thoughtfully selected homes with the details buyers actually need.",
+              "title": "Curated listings"
+            },
+            {
+              "body": "Neighborhood knowledge, practical advice and candid answers.",
+              "title": "Local perspective"
+            },
+            {
+              "body": "A clear process through offers, inspections and closing.",
+              "title": "Steady guidance"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "2-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "From search to keys",
+          "entries": [
+            {
+              "body": "Set your priorities, timing and budget with a local advisor.",
+              "title": "01 · Tell us what matters"
+            },
+            {
+              "body": "Compare the homes and neighborhoods that fit your brief.",
+              "title": "02 · View with context"
+            },
+            {
+              "body": "Get coordinated support through negotiation and closing.",
+              "title": "03 · Move forward well"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "2-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Real Estate",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "2-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Explore available homes",
+          "content": "Your next chapter starts here",
+          "eyebrow": "Get started",
+          "subtitle": "Tell us what home looks like to you and we’ll help you find it."
+        }
+      },
+      {
+        "id": "2-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Property Collection",
+          "subtitle": "A considered collection of homes, with local guidance from the first viewing to the final signature."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Sound & Signal",
+    "category": "Music",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "18-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Find your session",
+          "content": "Sound & Signal"
+        }
+      },
+      {
+        "id": "18-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Find your session",
+          "content": "Find your people. Find your sound.",
+          "eyebrow": "Independent sound, made together",
+          "subtitle": "A welcoming music studio for lessons, rehearsals and creative collaborations at every level."
+        }
+      },
+      {
+        "id": "18-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "18-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Space to learn and create",
+          "entries": [
+            {
+              "body": "Patient, tailored coaching for your instrument and your ambitions.",
+              "title": "One-to-one lessons"
+            },
+            {
+              "body": "Well-equipped, comfortable rooms for bands, ensembles and solo artists.",
+              "title": "Rehearsal rooms"
+            },
+            {
+              "body": "Workshops and open events that make it easier to meet and play together.",
+              "title": "Community sessions"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "18-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Make music your way",
+          "entries": [
+            {
+              "body": "Share your experience, instrument and what you want to explore.",
+              "title": "01 · Tell us what you play"
+            },
+            {
+              "body": "Choose a teacher, rehearsal slot or group session.",
+              "title": "02 · Find your fit"
+            },
+            {
+              "body": "Build your practice and connect with a creative community.",
+              "title": "03 · Keep making"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "18-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Music",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "18-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Find your session",
+          "content": "There is always room for one more",
+          "eyebrow": "Get started",
+          "subtitle": "Get in touch and we’ll help you find your first session."
+        }
+      },
+      {
+        "id": "18-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Sound & Signal",
+          "subtitle": "A welcoming music studio for lessons, rehearsals and creative collaborations at every level."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Stay by the Water",
+    "category": "Hospitality",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "8-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "Explore your stay",
+          "content": "Stay by the Water"
+        }
+      },
+      {
+        "id": "8-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "Explore your stay",
+          "content": "A slower stay, thoughtfully considered",
+          "eyebrow": "Stay a little closer to the coast",
+          "subtitle": "Light-filled rooms, locally rooted food and the kind of welcome that makes you want to stay longer."
+        }
+      },
+      {
+        "id": "8-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "8-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Made for time well spent",
+          "entries": [
+            {
+              "body": "Quiet, considered spaces with natural materials and room to unwind.",
+              "title": "Rooms with a view"
+            },
+            {
+              "body": "A menu shaped by nearby growers, makers and the day’s catch.",
+              "title": "Seasonal kitchen"
+            },
+            {
+              "body": "Find the walks, places and people that make this coast distinct.",
+              "title": "Local experiences"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "8-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Plan less. Experience more.",
+          "entries": [
+            {
+              "body": "Choose a stay that fits the kind of break you need.",
+              "title": "01 · Find your dates"
+            },
+            {
+              "body": "Add a table, a treatment or an experience with our team.",
+              "title": "02 · Make it yours"
+            },
+            {
+              "body": "Arrive, slow down and let us take care of the details.",
+              "title": "03 · Settle in"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "8-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Hospitality",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "8-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "Explore your stay",
+          "content": "Your room is ready when you are",
+          "eyebrow": "Get started",
+          "subtitle": "Check dates and start planning your stay."
+        }
+      },
+      {
+        "id": "8-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Stay by the Water",
+          "subtitle": "Light-filled rooms, locally rooted food and the kind of welcome that makes you want to stay longer."
+        }
+      }
+    ]
+  },
+  {
+    "name": "Wellness House",
+    "category": "Beauty & Wellness",
+    "plans": ["Pro", "Enterprise"],
+    "data": [
+      {
+        "id": "7-nav",
+        "type": "navbar",
+        "props": {
+          "href": "#contact",
+          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
+          "label": "View treatments",
+          "content": "Wellness House"
+        }
+      },
+      {
+        "id": "7-hero",
+        "type": "hero",
+        "props": {
+          "href": "#contact",
+          "tone": "default",
+          "align": "left",
+          "label": "View treatments",
+          "content": "Make time for feeling like yourself",
+          "eyebrow": "A little more room to reset",
+          "subtitle": "A calm, welcoming space for considered treatments, thoughtful advice and a better everyday routine."
+        }
+      },
+      {
+        "id": "7-logos",
+        "type": "logos",
+        "props": {
+          "content": "A trusted local partner",
+          "entries": [
+            {
+              "title": "Personal service"
+            },
+            {
+              "title": "Clear advice"
+            },
+            {
+              "title": "Care in the details"
+            }
+          ]
+        }
+      },
+      {
+        "id": "7-features",
+        "type": "features",
+        "props": {
+          "tone": "muted",
+          "content": "Care in every detail",
+          "entries": [
+            {
+              "body": "Start with your goals and receive clear, tailored recommendations.",
+              "title": "Personal consultations"
+            },
+            {
+              "body": "A focused menu delivered by experienced, attentive practitioners.",
+              "title": "Considered treatments"
+            },
+            {
+              "body": "Thoughtful service from your first question to your next appointment.",
+              "title": "A calmer visit"
+            }
+          ],
+          "eyebrow": "What we do"
+        }
+      },
+      {
+        "id": "7-steps",
+        "type": "steps",
+        "props": {
+          "tone": "default",
+          "content": "Your visit, made simple",
+          "entries": [
+            {
+              "body": "Explore the options and choose what feels right for you.",
+              "title": "01 · Choose your treatment"
+            },
+            {
+              "body": "Meet your practitioner and agree on a comfortable plan.",
+              "title": "02 · Talk it through"
+            },
+            {
+              "body": "Take home practical guidance for your ongoing routine.",
+              "title": "03 · Leave feeling renewed"
+            }
+          ],
+          "eyebrow": "Our approach"
+        }
+      },
+      {
+        "id": "7-testimonial",
+        "type": "testimonials",
+        "props": {
+          "content": "Good work is felt in the details",
+          "entries": [
+            {
+              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
+              "meta": "Client, Beauty & Wellness",
+              "title": "A client we had the pleasure of working with"
+            }
+          ],
+          "eyebrow": "A note from a client"
+        }
+      },
+      {
+        "id": "7-cta",
+        "type": "cta",
+        "props": {
+          "href": "#contact",
+          "tone": "gradient",
+          "label": "View treatments",
+          "content": "A good moment to begin",
+          "eyebrow": "Get started",
+          "subtitle": "Find a treatment and a time that work for you."
+        }
+      },
+      {
+        "id": "7-footer",
+        "type": "footer",
+        "props": {
+          "alt": "Replace this example content with your business details.",
+          "items": ["Services | #services", "Contact | #contact"],
+          "content": "Wellness House",
+          "subtitle": "A calm, welcoming space for considered treatments, thoughtful advice and a better everyday routine."
+        }
+      }
+    ]
+  }
+]

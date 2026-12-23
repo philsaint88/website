@@ -37,7 +37,11 @@ if (!parsed.success) {
   const details = parsed.error.issues
     .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)
     .join('\n')
-  throw new Error(`Invalid environment configuration:\n${details}`)
+  throw new Error(
+    `Invalid environment configuration:\n${details}\n\n` +
+      'Create a .env file from .env.example (cp .env.example .env) and set the required values ' +
+      '(DATABASE_URL, AUTH_SECRET). The app refuses to boot with missing or invalid configuration.'
+  )
 }
 
 export const env = parsed.data

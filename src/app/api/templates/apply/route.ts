@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
 import { getCapabilities } from '@/lib/capabilities'
 import { templateApplySchema } from '@/lib/validation'
-import { nodeTreeSchema } from '@/components/builder/types'
+import { parseTemplateData } from '@/components/builder/types'
 import { logger } from '@/lib/logger'
 import { requestIdFromHeaders } from '@/lib/request-id'
 import { appUrl } from '@/lib/env'
@@ -41,13 +41,13 @@ export async function POST(req: Request) {
     return NextResponse.redirect(new URL('/templates?error=plan', url))
   }
 
-  const nodes = nodeTreeSchema.safeParse(template.data)
-  if (!nodes.success) {
+  const templateData = parseTemplateData(template.data)
+  if (!templateData) {
     logger.error('template_data_invalid', { requestId, templateId: template.id })
     return NextResponse.redirect(new URL('/templates?error=invalid-template', url))
   }
 
-  if (nodes.data.some((node) => !allowed.includes(node.type))) {
+  if (templateData.pages.some((page) => page.nodes.some((node) => !allowed.includes(node.type)))) {
     logger.warn('template_block_blocked', {
       requestId,
       userId: user.id,
@@ -59,7 +59,9 @@ export async function POST(req: Request) {
 
   const site = await prisma.$transaction(async (tx) => {
     const created = await tx.site.create({ data: { ownerId: user.id, name: template.name } })
-    await tx.page.create({ data: { siteId: created.id, path: '/', data: nodes.data } })
+    for (const page of templateData.pages) {
+      await tx.page.create({ data: { siteId: created.id, path: page.path, data: page.nodes } })
+    }
     return created
   })
   return NextResponse.redirect(new URL(`/builder?site=${site.id}`, url))

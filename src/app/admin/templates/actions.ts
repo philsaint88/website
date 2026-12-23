@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { getAdminActor } from '@/lib/admin'
 import { logAudit } from '@/lib/audit'
-import { nodeTreeSchema } from '@/components/builder/types'
+import { parseTemplateData as parseTemplatePages } from '@/components/builder/types'
 
 async function resolvePlanIds(formData: FormData): Promise<string[]> {
   const requested = formData.getAll('plans').map(String).filter(Boolean)
@@ -16,10 +16,10 @@ async function resolvePlanIds(formData: FormData): Promise<string[]> {
   return existing.map((plan) => plan.id)
 }
 
-function parseTemplateData(raw: FormDataEntryValue | null): unknown | null {
+function parseTemplateJson(raw: FormDataEntryValue | null): unknown | null {
   try {
     const parsed = JSON.parse(String(raw || '[]'))
-    return nodeTreeSchema.safeParse(parsed).success ? parsed : null
+    return parseTemplatePages(parsed)
   } catch {
     return null
   }
@@ -67,7 +67,7 @@ export async function updateTemplate(formData: FormData): Promise<void> {
   const id = String(formData.get('templateId') || '')
   const name = String(formData.get('name') || '').trim()
   const category = String(formData.get('category') || '').trim()
-  const data = parseTemplateData(formData.get('data'))
+  const data = parseTemplateJson(formData.get('data'))
   if (!id || !name || !category || data === null) redirect('/admin/templates?error=invalid')
   const planIds = await resolvePlanIds(formData)
 

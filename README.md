@@ -256,9 +256,9 @@ Production/scale features added in P3:
 - **Data export & site lifecycle** — `GET /api/account/export` returns a JSON attachment of the signed-in user's profile, sites, page data, publish history, asset metadata and subscription (no secrets; rate limited). Dashboard sites can be renamed or soft-deleted (`deletedAt`, unpublished, custom domain released) via `src/app/dashboard/actions.ts`.
 - **Email & caching** — verification/password-reset emails include a branded HTML body plus a plain-text alternative (`src/lib/email-templates.ts`, all values escaped). Local uploads and `/placeholder.svg` are served with `Cache-Control: public, max-age=31536000, immutable`.
 - **CI drills** — the workflow includes a **backup & restore drill** (migrate → seed → `db:backup` → drop schema → guarded `db:restore` → row-count check) and a Docker image build of the `runner` target.
-- **Admin & RBAC** — `/admin` (Overview, Users, Plans, Templates, Audit log) is restricted to `ADMIN`/`SUPERADMIN`; role changes require `SUPERADMIN`, the last superadmin cannot be demoted, and support impersonation is audited, one-time and reversible. Promote the first admin via SQL:
-  ```sql
-  UPDATE "User" SET role = 'SUPERADMIN' WHERE email = 'you@example.com';
+- **Admin & RBAC** — `/admin` (Overview, Users, Plans, Templates, Audit log) is restricted to `ADMIN`/`SUPERADMIN`; role changes require `SUPERADMIN`, the last superadmin cannot be demoted, and support impersonation is audited, one-time and reversible. The seeded dev account (`test@example.com`) is a `SUPERADMIN`; promote any other account with:
+  ```bash
+  npm run admin:promote -- you@example.com
   ```
   Effective capabilities (role + active plan) are computed in `src/lib/capabilities.ts`.
 

@@ -178,4 +178,279 @@ describe('BlockView', () => {
     expect(getByText('Sub')).toBeTruthy()
     expect(getByRole('link', { name: 'Start' }).getAttribute('href')).toBe('/signup')
   })
+
+  it('applies centered alignment when requested', () => {
+    const { getByRole } = renderBlock({
+      id: 'h',
+      type: 'heading',
+      props: { content: 'Centered', align: 'center' }
+    })
+    expect(getByRole('heading', { name: 'Centered' }).className).toContain('text-center')
+  })
+
+  it('renders the features grid and skips empty entries', () => {
+    const { getByRole, getByText, queryByText } = renderBlock({
+      id: 'f',
+      type: 'features',
+      props: {
+        content: 'What we do',
+        subtitle: 'Small team, big output',
+        entries: [
+          { title: 'Design', body: 'Polished interfaces' },
+          { title: 'Build', body: 'Fast sites' },
+          { title: '', body: '' }
+        ]
+      }
+    })
+    expect(getByRole('heading', { name: 'What we do' })).toBeTruthy()
+    expect(getByText('Polished interfaces')).toBeTruthy()
+    expect(getByText('Build')).toBeTruthy()
+    expect(queryByText('03')).toBeNull()
+  })
+
+  it('shows a hint when a features block has no entries', () => {
+    const { getByText } = renderBlock({ id: 'f', type: 'features', props: { entries: [] } })
+    expect(getByText('Add features in the inspector.')).toBeTruthy()
+  })
+
+  it('renders stats values and labels', () => {
+    const { getByText } = renderBlock({
+      id: 's',
+      type: 'stats',
+      props: {
+        content: 'By the numbers',
+        entries: [
+          { title: '12k+', body: 'Sites shipped' },
+          { title: '99.9%', body: 'Uptime' }
+        ]
+      }
+    })
+    expect(getByText('12k+')).toBeTruthy()
+    expect(getByText('Sites shipped')).toBeTruthy()
+    const empty = renderBlock({ id: 's2', type: 'stats', props: {} })
+    expect(empty.getByText('Add stats in the inspector.')).toBeTruthy()
+  })
+
+  it('renders CTA banners with a centered button', () => {
+    const { container, getByRole, getByText } = renderBlock({
+      id: 'c',
+      type: 'cta',
+      props: {
+        content: 'Ready?',
+        subtitle: 'Start today',
+        label: 'Sign up',
+        href: '/signup',
+        align: 'center'
+      }
+    })
+    expect(getByText('Start today')).toBeTruthy()
+    expect(getByRole('link', { name: 'Sign up' }).getAttribute('href')).toBe('/signup')
+    expect(container.querySelector('section')?.className).toContain('text-center')
+  })
+
+  it('renders FAQ entries as expandable details', () => {
+    const { container, getByText } = renderBlock({
+      id: 'q',
+      type: 'faq',
+      props: {
+        content: 'Questions',
+        entries: [{ title: 'Is it free?', body: 'Yes, to start.' }]
+      }
+    })
+    const details = container.querySelector('details')
+    expect(details).toBeTruthy()
+    expect(details?.hasAttribute('open')).toBe(false)
+    expect(getByText('Is it free?')).toBeTruthy()
+    expect(getByText('Yes, to start.')).toBeTruthy()
+
+    cleanup()
+    const editor = renderBlock(
+      {
+        id: 'q2',
+        type: 'faq',
+        props: { entries: [{ title: 'Q', body: 'A' }] }
+      },
+      'editor'
+    )
+    expect(editor.container.querySelector('details')?.hasAttribute('open')).toBe(true)
+  })
+
+  it('renders hero eyebrows and section tone panels', () => {
+    const hero = renderBlock({
+      id: 'hero',
+      type: 'hero',
+      props: { eyebrow: 'New · v2', content: 'Title', tone: 'muted' }
+    })
+    expect(hero.getByText('New · v2')).toBeTruthy()
+    expect(hero.container.querySelector('section')?.className).toContain('bg-surface')
+    cleanup()
+
+    const features = renderBlock({
+      id: 'f',
+      type: 'features',
+      props: { tone: 'gradient', entries: [{ title: 'One' }] }
+    })
+    expect(features.container.querySelector('section')?.className).toContain('gradient')
+  })
+
+  it('renders the navigation bar with safe links and CTA', () => {
+    const node = {
+      id: 'nav',
+      type: 'navbar' as const,
+      props: {
+        content: 'Northstar',
+        items: ['Product | #product', 'Docs | https://docs.example.com', 'Plain'],
+        label: 'Start free',
+        href: '/signup'
+      }
+    }
+    const published = renderBlock(node)
+    expect(published.getByText('Northstar')).toBeTruthy()
+    expect(published.getByRole('link', { name: 'Product' }).getAttribute('href')).toBe('#product')
+    const external = published.getByRole('link', { name: 'Docs' })
+    expect(external.getAttribute('href')).toBe('https://docs.example.com')
+    expect(external.getAttribute('target')).toBe('_blank')
+    expect(published.getByRole('link', { name: 'Start free' }).getAttribute('href')).toBe('/signup')
+    cleanup()
+
+    const editor = renderBlock(node, 'editor')
+    expect(editor.queryByRole('link')).toBeNull()
+  })
+
+  it('renders the footer with links and small print', () => {
+    const { getByText, getByRole } = renderBlock({
+      id: 'foot',
+      type: 'footer',
+      props: {
+        content: 'Northstar',
+        subtitle: 'Operations analytics',
+        items: ['Pricing | #pricing'],
+        alt: '© 2026 Northstar'
+      }
+    })
+    expect(getByText('Operations analytics')).toBeTruthy()
+    expect(getByRole('link', { name: 'Pricing' }).getAttribute('href')).toBe('#pricing')
+    expect(getByText('© 2026 Northstar')).toBeTruthy()
+  })
+
+  it('renders split blocks with bullets, image and button', () => {
+    const { getByText, getByRole, getByAltText } = renderBlock({
+      id: 'split',
+      type: 'split',
+      props: {
+        eyebrow: 'Overview',
+        content: 'Turn data into decisions',
+        subtitle: 'A focused layout',
+        items: ['Live dashboards', 'Audit trail'],
+        label: 'Explore',
+        href: '/product',
+        src: '/uploads/chart.png',
+        alt: 'Chart preview',
+        mediaSide: 'right'
+      }
+    })
+    expect(getByText('Turn data into decisions')).toBeTruthy()
+    expect(getByText('Live dashboards')).toBeTruthy()
+    expect(getByAltText('Chart preview').getAttribute('src')).toBe('/uploads/chart.png')
+    expect(getByRole('link', { name: 'Explore' }).getAttribute('href')).toBe('/product')
+  })
+
+  it('renders logo clouds and skips empty names', () => {
+    const { getByText, queryByText } = renderBlock({
+      id: 'logos',
+      type: 'logos',
+      props: {
+        content: 'Trusted by',
+        entries: [{ title: 'Arc' }, { title: 'Northwind' }, { title: '' }]
+      }
+    })
+    expect(getByText('Trusted by')).toBeTruthy()
+    expect(getByText('Northwind')).toBeTruthy()
+    expect(queryByText('03')).toBeNull()
+  })
+
+  it('renders a gallery of safe images and skips invalid sources', () => {
+    const { container, getByAltText } = renderBlock({
+      id: 'g',
+      type: 'gallery',
+      props: {
+        content: 'Selected work',
+        items: ['/uploads/a.png', 'javascript:alert(1)', 'https://cdn.example.com/b.png']
+      }
+    })
+    expect(container.querySelectorAll('img')).toHaveLength(2)
+    expect(getByAltText('Gallery image 1').getAttribute('src')).toBe('/uploads/a.png')
+    const second = getByAltText('Gallery image 2')
+    expect(second.getAttribute('src')).toBe('https://cdn.example.com/b.png')
+    expect(second.getAttribute('data-unoptimized')).toBe('true')
+  })
+
+  it('renders pricing plans with meta, points and featured pricing', () => {
+    const { getAllByText, getAllByRole, getByText } = renderBlock({
+      id: 'p',
+      type: 'pricing',
+      props: {
+        eyebrow: 'Pricing',
+        content: 'Plans',
+        entries: [
+          { title: 'Starter', meta: '$0/mo', body: 'Solo', points: ['One site'] },
+          { title: 'Pro', meta: '$29/mo', body: 'Teams', points: ['Unlimited sites', 'Domains'] },
+          { title: 'Enterprise', meta: 'Custom', body: 'Scale', points: ['SSO'] }
+        ],
+        label: 'Choose plan',
+        href: '/signup'
+      }
+    })
+    expect(getByText('$29/mo')).toBeTruthy()
+    expect(getByText('Unlimited sites')).toBeTruthy()
+    expect(getAllByText('Most popular')).toHaveLength(1)
+    const planLinks = getAllByRole('link', { name: 'Choose plan' })
+    expect(planLinks).toHaveLength(3)
+    expect(planLinks[0].getAttribute('href')).toBe('/signup')
+
+    const empty = renderBlock({ id: 'p2', type: 'pricing', props: {} })
+    expect(empty.getByText('Add plans in the inspector.')).toBeTruthy()
+  })
+
+  it('renders testimonials, team, process and announcement blocks', () => {
+    const testimonials = renderBlock({
+      id: 't',
+      type: 'testimonials',
+      props: {
+        content: 'Customer stories',
+        entries: [{ title: 'Dana', meta: 'VP Finance', body: 'Saved us a week every month' }]
+      }
+    })
+    expect(testimonials.getByText(/Saved us a week every month/)).toBeTruthy()
+    expect(testimonials.getByText('Dana')).toBeTruthy()
+    cleanup()
+
+    const team = renderBlock({
+      id: 'tm',
+      type: 'team',
+      props: {
+        content: 'Our people',
+        entries: [{ title: 'Ada Lovelace', meta: 'Partner', body: 'Bio' }]
+      }
+    })
+    expect(team.getByText('AL')).toBeTruthy()
+    expect(team.getByText('Ada Lovelace')).toBeTruthy()
+    cleanup()
+
+    const steps = renderBlock({
+      id: 's',
+      type: 'steps',
+      props: { entries: [{ title: 'Discover', body: 'We listen' }] }
+    })
+    expect(steps.getByText('01 / 01')).toBeTruthy()
+    cleanup()
+
+    const announcement = renderBlock({
+      id: 'a',
+      type: 'announcement',
+      props: { eyebrow: 'New', content: 'Now in beta', label: 'Join', href: '/signup' }
+    })
+    expect(announcement.getByText('Now in beta')).toBeTruthy()
+    expect(announcement.getByRole('link', { name: 'Join' }).getAttribute('href')).toBe('/signup')
+  })
 })

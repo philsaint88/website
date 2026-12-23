@@ -71,12 +71,12 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
 
   return (
     <main className="min-h-screen">
-      <div className="container mx-auto max-w-3xl space-y-8 px-6 py-20">
+      <div className="container mx-auto max-w-4xl space-y-8 px-6 py-20">
         {nodes.map((node) => (
           <BlockView key={node.id} node={node} surface="published" />
         ))}
       </div>
-      <footer className="container mx-auto max-w-3xl px-6 pb-16">
+      <footer className="container mx-auto max-w-4xl px-6 pb-16">
         <Link
           href="/"
           className="inline-flex items-center gap-2 rounded-full border border-line/10 bg-surface/5 px-3.5 py-1.5 text-xs text-slate-400 transition hover:border-line/20 hover:text-slate-200"

@@ -9,18 +9,44 @@ export function Palette({
   allowedTypes?: string[]
   onAdd: (type: NodeType) => void
 }) {
+  const groups: { label: string; types: NodeType[] }[] = [
+    { label: 'Page structure', types: ['navbar', 'hero', 'announcement', 'footer'] },
+    {
+      label: 'Content',
+      types: ['heading', 'text', 'image', 'video', 'list', 'quote', 'gallery', 'split']
+    },
+    {
+      label: 'Proof & people',
+      types: ['logos', 'features', 'stats', 'testimonials', 'team', 'steps']
+    },
+    { label: 'Conversion', types: ['button', 'pricing', 'faq', 'cta', 'contact'] },
+    { label: 'Spacing', types: ['divider', 'spacer'] }
+  ]
   const items = PALETTE_ITEMS.filter((item) => !allowedTypes || allowedTypes.includes(item.type))
   return (
-    <div className="space-y-2.5">
-      {items.map((item) => (
-        <Draggable
-          key={item.type}
-          type={item.type}
-          label={item.label}
-          description={item.description}
-          onAdd={onAdd}
-        />
-      ))}
+    <div className="space-y-5">
+      {groups.map((group) => {
+        const groupedItems = items.filter((item) => group.types.includes(item.type))
+        if (!groupedItems.length) return null
+        return (
+          <section key={group.label} aria-label={group.label} className="space-y-2">
+            <h3 className="px-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+              {group.label}
+            </h3>
+            <div className="space-y-2">
+              {groupedItems.map((item) => (
+                <Draggable
+                  key={item.type}
+                  type={item.type}
+                  label={item.label}
+                  description={item.description}
+                  onAdd={onAdd}
+                />
+              ))}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }
