@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
 import { getCapabilities } from '@/lib/capabilities'
-import { parseTemplateData } from '@/components/builder/types'
+import { parseTemplateData, siteThemeStyle } from '@/components/builder/types'
 import { BlockView } from '@/components/builder/BlockView'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { ButtonLink } from '@/components/ui/Button'
@@ -129,7 +129,10 @@ export default async function TemplatePreviewPage({
               {selectedPage && selectedPage.path !== '/' ? selectedPage.path : ''}
             </span>
           </div>
-          <div className="rounded-2xl bg-ink-900/70 px-6 py-12 sm:px-12 sm:py-16">
+          <div
+            className="public-site light rounded-2xl px-6 py-12 sm:px-12 sm:py-16"
+            style={siteThemeStyle(nodes)}
+          >
             {nodes.length === 0 ? (
               <p className="text-center text-sm text-slate-500">This template is empty.</p>
             ) : (

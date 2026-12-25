@@ -82,7 +82,7 @@ export default async function PreviewPage({
             ) : (
               <div className="mx-auto max-w-4xl space-y-8">
                 {nodes.map((node) => (
-                  <BlockView key={node.id} node={node} surface="published" />
+                  <BlockView key={node.id} node={node} surface="template-preview" />
                 ))}
               </div>
             )}

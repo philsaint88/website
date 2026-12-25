@@ -293,6 +293,33 @@ describe('BlockView', () => {
     expect(features.container.querySelector('section')?.className).toContain('gradient')
   })
 
+  it('scopes internal links under the published site slug', () => {
+    const { getByRole } = render(
+      <BlockView
+        node={{
+          id: 'nav',
+          type: 'navbar',
+          props: {
+            content: 'Northstar',
+            items: ['About | /about', 'Contact | /contact', 'Docs | https://docs.example.com'],
+            label: 'Get in touch',
+            href: '/contact'
+          }
+        }}
+        surface="published"
+        siteSlug="northstar"
+      />
+    )
+    expect(getByRole('link', { name: 'About' }).getAttribute('href')).toBe('/northstar/about')
+    expect(getByRole('link', { name: 'Contact' }).getAttribute('href')).toBe('/northstar/contact')
+    expect(getByRole('link', { name: 'Get in touch' }).getAttribute('href')).toBe(
+      '/northstar/contact'
+    )
+    expect(getByRole('link', { name: 'Docs' }).getAttribute('href')).toBe(
+      'https://docs.example.com'
+    )
+  })
+
   it('renders the navigation bar with safe links and CTA', () => {
     const node = {
       id: 'nav',
@@ -442,7 +469,7 @@ describe('BlockView', () => {
       type: 'steps',
       props: { entries: [{ title: 'Discover', body: 'We listen' }] }
     })
-    expect(steps.getByText('01 / 01')).toBeTruthy()
+    expect(steps.getByText('STEP 01')).toBeTruthy()
     cleanup()
 
     const announcement = renderBlock({

@@ -69,7 +69,7 @@ export default async function DashboardPage({
       updatedAt: true,
       publishedAt: true,
       pages: { where: { path: '/' }, take: 1, select: { data: true } },
-      _count: { select: { versions: true } }
+      _count: { select: { versions: true, inquiries: true } }
     },
     orderBy: { updatedAt: 'desc' }
   })
@@ -374,6 +374,12 @@ export default async function DashboardPage({
                         className="rounded-lg border border-line/15 px-3 py-1.5 text-slate-300 transition hover:bg-surface/5"
                       >
                         Domain
+                      </Link>
+                      <Link
+                        href={`/sites/${s.id}/inquiries`}
+                        className="rounded-lg border border-line/15 px-3 py-1.5 text-slate-300 transition hover:bg-surface/5"
+                      >
+                        Enquiries{s._count.inquiries ? ` · ${s._count.inquiries}` : ''}
                       </Link>
                       {s.published && s.slug && (
                         <Link

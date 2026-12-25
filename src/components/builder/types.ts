@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { CSSProperties } from 'react'
 import { safeHref, safeImageSrc } from '@/lib/safe-url'
 import { normalizePagePath } from '@/lib/pages'
 
@@ -42,6 +43,13 @@ export const builderEntrySchema = z.object({
   title: z.string().max(200).optional(),
   meta: z.string().max(120).optional(),
   body: z.string().max(1000).optional(),
+  image: z
+    .string()
+    .max(2048)
+    .refine((value) => value === '' || safeImageSrc(value) !== null, {
+      message: 'Unsupported image URL'
+    })
+    .optional(),
   points: z.array(z.string().max(300)).max(12).optional()
 })
 
@@ -60,11 +68,22 @@ export const nodePropsSchema = z.object({
   content: z.string().max(5000).optional(),
   subtitle: z.string().max(1000).optional(),
   eyebrow: z.string().max(120).optional(),
+  formTitle: z.string().max(160).optional(),
+  nameLabel: z.string().max(100).optional(),
+  emailLabel: z.string().max(100).optional(),
+  subjectLabel: z.string().max(120).optional(),
+  messageLabel: z.string().max(120).optional(),
+  submitLabel: z.string().max(120).optional(),
   level: z.enum(['h1', 'h2', 'h3']).optional(),
   align: z.enum(['left', 'center']).optional(),
   tone: blockToneSchema.optional(),
+  accentColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
   mediaSide: z.enum(['left', 'right']).optional(),
-  heroLayout: z.enum(['split', 'overlay', 'editorial']).optional(),
+  heroLayout: z.enum(['split', 'overlay', 'editorial', 'food']).optional(),
+  variant: z.enum(['standard', 'property-listings', 'menu', 'bowl-builder']).optional(),
   label: z.string().max(200).optional(),
   href: z
     .string()
@@ -82,6 +101,7 @@ export const nodePropsSchema = z.object({
     .optional(),
   alt: z.string().max(500).optional(),
   items: z.array(z.string().max(2048)).max(50).optional(),
+  imageAlts: z.array(z.string().max(500)).max(12).optional(),
   entries: z.array(builderEntrySchema).max(12).optional(),
   size: z.enum(['sm', 'md', 'lg']).optional(),
   author: z.string().max(200).optional()
@@ -96,6 +116,19 @@ export const builderNodeSchema = z.object({
 })
 
 export type BuilderNode = z.infer<typeof builderNodeSchema>
+
+const DEFAULT_SITE_ACCENT = '#6258D9'
+
+/** Resolve a site's authored accent from its shared navigation block. */
+export function siteThemeStyle(nodes: readonly BuilderNode[]): CSSProperties {
+  const accentColor = nodes.find((node) => node.type === 'navbar')?.props.accentColor
+  const heroLayout = nodes.find((node) => node.type === 'hero')?.props.heroLayout
+  return {
+    '--site-accent': accentColor ?? DEFAULT_SITE_ACCENT,
+    '--site-display-font':
+      heroLayout === 'editorial' ? 'Gloock, Georgia, serif' : 'Sora, sans-serif'
+  } as CSSProperties
+}
 
 /** Validated node tree persisted to `Page.data`. */
 export const nodeTreeSchema = z.array(builderNodeSchema).max(200)
@@ -364,6 +397,17 @@ export const BLOCK_SPECS: BlockSpec[] = [
     icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     premium: true,
     fields: [
+      {
+        key: 'variant',
+        label: 'Section style',
+        kind: 'select',
+        options: [
+          { value: 'standard', label: 'Feature cards' },
+          { value: 'property-listings', label: 'Property listings' },
+          { value: 'menu', label: 'Menu items' },
+          { value: 'bowl-builder', label: 'Interactive bowl builder' }
+        ]
+      },
       { key: 'eyebrow', label: 'Eyebrow (optional)', kind: 'text', placeholder: 'Platform' },
       { key: 'content', label: 'Heading (optional)', kind: 'text' },
       { key: 'subtitle', label: 'Subheading (optional)', kind: 'textarea' },
@@ -477,6 +521,22 @@ export const BLOCK_SPECS: BlockSpec[] = [
       { key: 'eyebrow', label: 'Eyebrow', kind: 'text', placeholder: 'Get in touch' },
       { key: 'content', label: 'Heading', kind: 'text' },
       { key: 'subtitle', label: 'Supporting text', kind: 'textarea' },
+      { key: 'formTitle', label: 'Form heading', kind: 'text', placeholder: 'Send an enquiry' },
+      { key: 'nameLabel', label: 'Name field label', kind: 'text', placeholder: 'Your name' },
+      { key: 'emailLabel', label: 'Email field label', kind: 'text', placeholder: 'Email address' },
+      {
+        key: 'subjectLabel',
+        label: 'Subject field label',
+        kind: 'text',
+        placeholder: 'What is this about?'
+      },
+      {
+        key: 'messageLabel',
+        label: 'Message field label',
+        kind: 'text',
+        placeholder: 'Your message'
+      },
+      { key: 'submitLabel', label: 'Submit button', kind: 'text', placeholder: 'Send enquiry' },
       {
         key: 'entries',
         label: 'Contact methods',
@@ -656,16 +716,16 @@ export function getBlockSpec(type: NodeType): BlockSpec {
 /** Starting properties for a freshly added block — written as real copy. */
 const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
   navbar: {
-    content: 'Northstar',
-    items: ['Product | #product', 'Pricing | #pricing', 'Docs | #docs'],
-    label: 'Start free',
+    content: 'Your brand',
+    items: ['About | /about', 'Services | /services', 'Contact | /contact'],
+    label: 'Get in touch',
     href: ''
   },
   hero: {
-    eyebrow: 'New · Version 2.0',
-    content: 'The clearest way to launch your next site',
-    subtitle: 'Plan, design and publish a polished marketing site without hiring an agency.',
-    label: 'Start free',
+    eyebrow: 'Your introduction',
+    content: 'Show people what makes your work matter',
+    subtitle: 'Describe what you do, who you serve and what makes your approach useful.',
+    label: 'Start a conversation',
     href: '',
     src: '',
     alt: '',
@@ -685,8 +745,8 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
   video: { src: '', alt: '' },
   list: { items: ['Clear, specific benefit', 'Proof point or key detail', 'What happens next'] },
   quote: {
-    content: 'We replaced three tools with one and shipped our new site in a single week.',
-    author: 'Dana Okafor, VP Marketing at Arc',
+    content: 'Add an approved quote from a real customer or partner.',
+    author: 'Customer name, role or organization',
     tone: 'default'
   },
   features: {
@@ -710,11 +770,11 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
     tone: 'default'
   },
   stats: {
-    content: '',
+    content: 'Add verified figures',
     entries: [
-      { title: '48h', body: 'Average time to launch' },
-      { title: '99.9%', body: 'Uptime' },
-      { title: '4.9/5', body: 'Customer rating' }
+      { title: 'Metric 01', body: 'Add a verified figure' },
+      { title: 'Metric 02', body: 'Add a verified figure' },
+      { title: 'Metric 03', body: 'Add a verified figure' }
     ],
     tone: 'default'
   },
@@ -737,19 +797,19 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
     subtitle: 'A small senior team with the range to take a project from first question to launch.',
     entries: [
       {
-        title: 'Amara Nsubuga',
-        meta: 'Founder & strategy',
-        body: 'Builds the point of view and keeps the work tied to real business goals.'
+        title: 'Team member',
+        meta: 'Role or specialty',
+        body: 'Add a short introduction and the work this person leads.'
       },
       {
-        title: 'David Kim',
-        meta: 'Design director',
-        body: 'Turns complex products into clear, confident experiences.'
+        title: 'Team member',
+        meta: 'Role or specialty',
+        body: 'Add a short introduction and the work this person leads.'
       },
       {
-        title: 'Leah Okello',
-        meta: 'Engineering lead',
-        body: 'Makes the finished experience fast, accessible and dependable.'
+        title: 'Team member',
+        meta: 'Role or specialty',
+        body: 'Add a short introduction and the work this person leads.'
       }
     ],
     tone: 'default'
@@ -785,6 +845,12 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
     eyebrow: 'Get in touch',
     content: 'Tell us what you have in mind',
     subtitle: 'Add the best ways for people to reach your team.',
+    formTitle: 'Send an enquiry',
+    nameLabel: 'Your name',
+    emailLabel: 'Email address',
+    subjectLabel: 'What can we help with?',
+    messageLabel: 'Your message',
+    submitLabel: 'Send enquiry',
     entries: [
       { title: 'Email', meta: 'hello@yourdomain.com', body: 'Replace with your business email.' },
       { title: 'Phone', meta: '+1 555 0100', body: 'Add your opening hours or response time.' },
@@ -806,13 +872,13 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
     tone: 'default'
   },
   logos: {
-    content: 'Trusted by teams at',
+    content: 'Selected clients and partners',
     entries: [
-      { title: 'Arc' },
-      { title: 'Northwind' },
-      { title: 'Ledger' },
-      { title: 'Fathom' },
-      { title: 'Beacon' }
+      { title: 'Client name' },
+      { title: 'Client name' },
+      { title: 'Partner name' },
+      { title: 'Client name' },
+      { title: 'Partner name' }
     ],
     tone: 'default'
   },
@@ -824,31 +890,26 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
   },
   pricing: {
     eyebrow: 'Pricing',
-    content: 'Simple pricing that scales with you',
-    subtitle: 'Start free. Upgrade when your team is ready.',
+    content: 'Clear options for the work you need',
+    subtitle: 'Describe what each option includes and who it is designed to help.',
     entries: [
       {
-        title: 'Starter',
-        meta: '$0/mo',
-        body: 'For solo operators getting started',
-        points: ['1 workspace', 'Core blocks', 'Community support']
+        title: 'Plan name',
+        meta: 'Set price',
+        body: 'Describe who this is for',
+        points: ['Add an included service', 'Add an included service', 'Add an included service']
       },
       {
-        title: 'Pro',
-        meta: '$29/mo',
-        body: 'For growing teams shipping weekly',
-        points: [
-          'Unlimited sites',
-          'Premium blocks & templates',
-          'Custom domains',
-          'Priority email support'
-        ]
+        title: 'Plan name',
+        meta: 'Set price',
+        body: 'Describe who this is for',
+        points: ['Add an included service', 'Add an included service', 'Add an included service']
       },
       {
-        title: 'Enterprise',
-        meta: 'Custom',
-        body: 'For companies at scale',
-        points: ['SSO & audit logs', 'Dedicated success manager', 'Custom DPA & SLA']
+        title: 'Plan name',
+        meta: 'Set price',
+        body: 'Describe who this is for',
+        points: ['Add an included service', 'Add an included service', 'Add an included service']
       }
     ],
     label: 'Choose plan',
@@ -870,19 +931,19 @@ const DEFAULT_PROPS: Record<NodeType, BuilderNodeProps> = {
     tone: 'default'
   },
   cta: {
-    eyebrow: '',
-    content: 'Start building with confidence',
-    subtitle: 'Launch a site your customers trust — free to start, no credit card required.',
-    label: 'Get started',
+    eyebrow: 'Next step',
+    content: 'Ready to move the work forward?',
+    subtitle: 'Tell visitors what to do next and what they can expect.',
+    label: 'Get in touch',
     href: '',
     align: 'center',
     tone: 'default'
   },
   footer: {
-    content: 'Northstar',
-    subtitle: 'Operations analytics for modern finance teams.',
-    items: ['Product | #product', 'Pricing | #pricing', 'Contact | mailto:hello@northstar.example'],
-    alt: '© 2026 Northstar Labs. All rights reserved.'
+    content: 'Your brand',
+    subtitle: 'A concise description of your business or organization.',
+    items: ['About | /about', 'Services | /services', 'Contact | /contact'],
+    alt: '© Add year and business name.'
   },
   divider: {},
   spacer: { size: 'md' }
@@ -898,9 +959,11 @@ function cloneProps(props: BuilderNodeProps): BuilderNodeProps {
   return {
     ...props,
     items: props.items ? [...props.items] : undefined,
+    imageAlts: props.imageAlts ? [...props.imageAlts] : undefined,
     entries: props.entries
       ? props.entries.map((entry) => ({
           ...entry,
+          image: entry.image,
           points: entry.points ? [...entry.points] : undefined
         }))
       : undefined

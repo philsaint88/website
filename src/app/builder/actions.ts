@@ -119,10 +119,12 @@ export type CreatePageResult =
 /** Add a new empty page to a site. The home page ('/') always already exists. */
 export async function createPage({
   siteId,
-  path
+  path,
+  nodes = []
 }: {
   siteId: string
   path: string
+  nodes?: unknown
 }): Promise<CreatePageResult> {
   const requestId = (await headers()).get(REQUEST_ID_HEADER) ?? undefined
   const pagePath = normalizePagePath(path)
@@ -132,6 +134,13 @@ export async function createPage({
     const site = await getOwnedSite(siteId, user.id)
     if (!site) return { ok: false, error: 'Not found' }
 
+    const parsedNodes = nodeTreeSchema.safeParse(nodes)
+    if (!parsedNodes.success) return { ok: false, error: 'Invalid page content' }
+    const allowed = await getUserAllowedFeatures(user.id)
+    if (parsedNodes.data.some((node) => !allowed.includes(node.type))) {
+      return { ok: false, error: 'Your plan does not include one of these block types.' }
+    }
+
     const existing = await prisma.page.findFirst({
       where: { siteId: site.id, path: pagePath },
       select: { id: true }
@@ -139,7 +148,7 @@ export async function createPage({
     if (existing) return { ok: false, error: 'A page with that path already exists.' }
 
     const created = await prisma.page.create({
-      data: { siteId: site.id, path: pagePath, data: [] },
+      data: { siteId: site.id, path: pagePath, data: parsedNodes.data },
       select: { updatedAt: true }
     })
     return { ok: true, path: pagePath, updatedAt: created.updatedAt.toISOString() }

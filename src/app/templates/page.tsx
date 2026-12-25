@@ -4,7 +4,6 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/authz'
 import { getCapabilities } from '@/lib/capabilities'
 import { parseTemplateData } from '@/components/builder/types'
-import { BlockView } from '@/components/builder/BlockView'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { ButtonLink } from '@/components/ui/Button'
 import clsx from 'clsx'
@@ -59,6 +58,7 @@ export default async function TemplatesPage({
       const data = parseTemplateData(template.data)
       const pages = data?.pages ?? []
       const nodes = pages.find((page) => page.path === '/')?.nodes ?? []
+      const pageTitles = pages.map((page) => page.title)
       const plans = template.plans
         .map((plan) => plan.name)
         .sort((a, b) => (PLAN_ORDER[a] ?? 9) - (PLAN_ORDER[b] ?? 9))
@@ -66,6 +66,7 @@ export default async function TemplatesPage({
         ...template,
         nodes,
         pageCount: pages.length,
+        pageTitles,
         plans,
         unlocked: template.plans.some((plan) => plan.name === planName)
       }
@@ -82,18 +83,18 @@ export default async function TemplatesPage({
           <div className="relative flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-indigo-300">
-                The Foundry collection
+                Complete websites for real businesses
               </p>
               <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-strong sm:text-5xl">
-                Start with a stronger story.
+                Choose a complete website.
               </h1>
               <p className="mt-3 max-w-xl leading-relaxed text-slate-400">
-                Professionally structured starting points for real businesses, from first impression
-                to the moment someone gets in touch.
+                Preview all six pages, then customize the design, content and working enquiry flow
+                for the business you are building.
               </p>
               <p className="mt-4 text-xs text-slate-500">
-                {allTemplates.length} curated starting points across {categories.length} categories
-                · Your {planName} plan
+                {allTemplates.length} websites across {categories.length} categories · 6 pages in
+                every template · Your {planName} plan
               </p>
             </div>
             <ButtonLink href="/builder" variant="outline">
@@ -196,109 +197,150 @@ export default async function TemplatesPage({
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {templates.map((template) => (
-              <article
-                key={template.id}
-                className="surface group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-line/20"
-              >
-                <div className="relative h-56 overflow-hidden border-b border-line/5 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.14),transparent_62%),linear-gradient(145deg,rgba(10,15,30,0.96),rgba(8,10,18,0.98))] p-4 sm:p-5">
-                  <div className="pointer-events-none select-none space-y-3">
-                    {template.nodes
-                      .filter((node) => node.type !== 'navbar' && node.type !== 'footer')
-                      .slice(0, 3)
-                      .map((node) => (
-                        <BlockView key={node.id} node={node} surface="editor" />
-                      ))}
-                  </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-950 to-transparent" />
-                  {!template.unlocked && (
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-line/15 bg-ink-950/85 px-2.5 py-1 text-[11px] font-medium text-amber-200 backdrop-blur">
-                      <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden="true">
-                        <rect
-                          x="5"
-                          y="11"
-                          width="14"
-                          height="9"
-                          rx="2"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                        />
-                        <path
-                          d="M8 11V8a4 4 0 0 1 8 0v3"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      Needs{' '}
-                      {template.plans.find(
-                        (plan) => PLAN_ORDER[plan] > (PLAN_ORDER[planName] ?? 0)
-                      ) ?? template.plans[0]}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-medium text-strong">{template.name}</h2>
-                      <p className="mt-1 line-clamp-2 max-w-sm text-xs leading-relaxed text-slate-500">
-                        {template.nodes.find((node) => node.type === 'hero')?.props.subtitle ??
-                          `${template.pageCount} pages · ${template.nodes.length} home sections, ready to make your own.`}
-                      </p>
+            {templates.map((template) => {
+              const hero = template.nodes.find((node) => node.type === 'hero')
+              const heroImage = typeof hero?.props.src === 'string' ? hero.props.src : ''
+              const heroEyebrow =
+                typeof hero?.props.eyebrow === 'string' ? hero.props.eyebrow : template.category
+              const heroTitle =
+                typeof hero?.props.content === 'string' ? hero.props.content : template.name
+              const heroSubtitle =
+                typeof hero?.props.subtitle === 'string' ? hero.props.subtitle : ''
+              return (
+                <article
+                  key={template.id}
+                  className="surface group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-line/20"
+                >
+                  <div className="relative isolate flex h-56 overflow-hidden border-b border-line/5 bg-slate-950 p-4 sm:p-5">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-20 bg-cover bg-center transition duration-700 group-hover:scale-105"
+                      style={{
+                        backgroundImage: heroImage
+                          ? `url("${heroImage}")`
+                          : 'radial-gradient(ellipse at 70% 20%, rgba(99,102,241,.28), transparent 55%)'
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/15"
+                    />
+                    <div className="flex w-full flex-col justify-between gap-4">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80">
+                        <span className="rounded-full border border-white/20 bg-slate-950/35 px-2.5 py-1 backdrop-blur-sm">
+                          {template.category}
+                        </span>
+                        <span className="rounded-full border border-white/20 bg-slate-950/35 px-2.5 py-1 backdrop-blur-sm">
+                          {template.pageCount} pages
+                        </span>
+                      </div>
+                      <div className="max-w-[88%]">
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/70">
+                          {heroEyebrow}
+                        </p>
+                        <h3 className="mt-2 line-clamp-2 text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-white">
+                          {heroTitle}
+                        </h3>
+                        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/75">
+                          {heroSubtitle}
+                        </p>
+                      </div>
                     </div>
-                    <span className="rounded-full bg-surface/5 px-2.5 py-0.5 text-[11px] text-slate-400">
-                      {template.category}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {template.plans.map((plan) => (
-                      <span
-                        key={plan}
-                        className={clsx(
-                          'rounded-md px-2 py-0.5 text-[11px]',
-                          plan === planName
-                            ? 'bg-indigo-500/15 text-indigo-200'
-                            : 'bg-surface/5 text-slate-500'
-                        )}
-                      >
-                        {plan}
+                    {!template.unlocked && (
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-line/15 bg-ink-950/85 px-2.5 py-1 text-[11px] font-medium text-amber-200 backdrop-blur">
+                        <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden="true">
+                          <rect
+                            x="5"
+                            y="11"
+                            width="14"
+                            height="9"
+                            rx="2"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                          />
+                          <path
+                            d="M8 11V8a4 4 0 0 1 8 0v3"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        Needs{' '}
+                        {template.plans.find(
+                          (plan) => PLAN_ORDER[plan] > (PLAN_ORDER[planName] ?? 0)
+                        ) ?? template.plans[0]}
                       </span>
-                    ))}
+                    )}
                   </div>
 
-                  <div className="mt-5 flex flex-1 items-end gap-2">
-                    {template.unlocked ? (
-                      <form action="/api/templates/apply" method="post" className="flex-1">
-                        <input type="hidden" name="templateId" value={template.id} />
-                        <button
-                          type="submit"
-                          className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2.5 text-sm font-medium text-white shadow-glow transition hover:from-indigo-400 hover:to-violet-400"
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h2 className="font-medium text-strong">{template.name}</h2>
+                        <p className="mt-1 line-clamp-2 max-w-sm text-xs leading-relaxed text-slate-500">
+                          {template.nodes.find((node) => node.type === 'hero')?.props.subtitle ??
+                            `${template.pageCount} pages · ${template.nodes.length} home sections, ready to make your own.`}
+                        </p>
+                        <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500">
+                          {template.pageCount}-page website
+                          {template.pageTitles.length > 0
+                            ? ` · ${template.pageTitles.slice(0, 4).join(' · ')}${template.pageTitles.length > 4 ? ` · +${template.pageTitles.length - 4}` : ''}`
+                            : ''}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-surface/5 px-2.5 py-0.5 text-[11px] text-slate-400">
+                        {template.category}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {template.plans.map((plan) => (
+                        <span
+                          key={plan}
+                          className={clsx(
+                            'rounded-md px-2 py-0.5 text-[11px]',
+                            plan === planName
+                              ? 'bg-indigo-500/15 text-indigo-200'
+                              : 'bg-surface/5 text-slate-500'
+                          )}
                         >
-                          Use this template
-                        </button>
-                      </form>
-                    ) : (
-                      <ButtonLink
-                        href="/dashboard#subscription"
-                        variant="outline"
-                        className="flex-1"
-                        size="sm"
+                          {plan}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-5 flex flex-1 items-end gap-2">
+                      {template.unlocked ? (
+                        <form action="/api/templates/apply" method="post" className="flex-1">
+                          <input type="hidden" name="templateId" value={template.id} />
+                          <button
+                            type="submit"
+                            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2.5 text-sm font-medium text-white shadow-glow transition hover:from-indigo-400 hover:to-violet-400"
+                          >
+                            Use this template
+                          </button>
+                        </form>
+                      ) : (
+                        <ButtonLink
+                          href="/dashboard#subscription"
+                          variant="outline"
+                          className="flex-1"
+                          size="sm"
+                        >
+                          Upgrade to use
+                        </ButtonLink>
+                      )}
+                      <Link
+                        href={`/templates/${template.id}`}
+                        className="rounded-xl border border-line/15 px-3.5 py-2.5 text-sm text-slate-300 transition hover:border-line/25 hover:bg-surface/5"
                       >
-                        Upgrade to use
-                      </ButtonLink>
-                    )}
-                    <Link
-                      href={`/templates/${template.id}`}
-                      className="rounded-xl border border-line/15 px-3.5 py-2.5 text-sm text-slate-300 transition hover:border-line/25 hover:bg-surface/5"
-                    >
-                      Preview
-                    </Link>
+                        Preview
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         )}
       </main>

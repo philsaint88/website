@@ -87,8 +87,7 @@
               "body": "Coordinate the details from planning through to handover.",
               "title": "03 · Realize"
             }
-          ],
-          "eyebrow": "Our approach"
+          ]
         }
       },
       {
@@ -1058,7 +1057,7 @@
         "props": {
           "href": "#contact",
           "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
-          "label": "Join the community",
+          "label": "Find your place",
           "content": "Good Ground"
         }
       },
@@ -1069,10 +1068,9 @@
           "href": "#contact",
           "tone": "default",
           "align": "left",
-          "label": "Join the community",
-          "content": "Build a stronger future, together",
-          "eyebrow": "Local action. Lasting change.",
-          "subtitle": "We bring neighbors, local partners and practical resources together around the issues that shape daily life."
+          "label": "Find your place",
+          "content": "Turn overlooked spaces into places everyone belongs.",
+          "subtitle": "Across Bristol, neighbors are bringing neglected corners back to life as greener, safer places to meet, grow and play."
         }
       },
       {
@@ -1097,23 +1095,21 @@
         "id": "15-features",
         "type": "features",
         "props": {
-          "tone": "muted",
           "content": "Change starts close to home",
           "entries": [
             {
-              "body": "Local people define priorities and lead the work that affects them.",
+              "body": "Residents decide what their street needs and shape the project from its first sketch.",
               "title": "Community-led work"
             },
             {
-              "body": "Connect residents with useful resources, skills and trusted partners.",
+              "body": "We bring volunteers, materials and local organizations together around one clear plan.",
               "title": "Practical support"
             },
             {
-              "body": "See what is happening, where support goes and what comes next.",
+              "body": "Every project shares its costs, milestones and next steps with the people it serves.",
               "title": "Open accountability"
             }
-          ],
-          "eyebrow": "What we do"
+          ]
         }
       },
       {
@@ -1124,19 +1120,18 @@
           "content": "Every contribution can move things forward",
           "entries": [
             {
-              "body": "Choose an issue, skill or activity that matters to you.",
-              "title": "01 · Find your place"
+              "body": "Tell us what your street needs, or bring a skill you would like to share.",
+              "title": "Find a place to begin"
             },
             {
-              "body": "Connect with neighbors and partners already doing the work.",
-              "title": "02 · Meet the people"
+              "body": "Meet the residents and local groups who will shape the project with you.",
+              "title": "Meet your neighbors"
             },
             {
-              "body": "Help shape practical action and share what is changing.",
-              "title": "03 · Make progress visible"
+              "body": "Plant, build or organize together, then share what changed and what is next.",
+              "title": "Make the change visible"
             }
-          ],
-          "eyebrow": "Our approach"
+          ]
         }
       },
       {
@@ -1146,9 +1141,9 @@
           "content": "Good work is felt in the details",
           "entries": [
             {
-              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
-              "meta": "Client, Nonprofit",
-              "title": "A client we had the pleasure of working with"
+              "body": "We met people on our own street who we had never spoken to. Now the garden belongs to all of us, and the children have somewhere safe to play after school.",
+              "meta": "Volunteer lead, Easton",
+              "title": "Abena A."
             }
           ],
           "eyebrow": "A note from a client"
@@ -1159,11 +1154,9 @@
         "type": "cta",
         "props": {
           "href": "#contact",
-          "tone": "gradient",
           "label": "Join the community",
-          "content": "There is room for you here",
-          "eyebrow": "Get started",
-          "subtitle": "Volunteer, partner or support the work in a way that fits."
+          "content": "What could your street become?",
+          "subtitle": "Bring an idea, a few hours or a local partnership. We will help you find a useful next step."
         }
       },
       {
@@ -1173,7 +1166,7 @@
           "alt": "Replace this example content with your business details.",
           "items": ["Services | #services", "Contact | #contact"],
           "content": "Good Ground",
-          "subtitle": "We bring neighbors, local partners and practical resources together around the issues that shape daily life."
+          "subtitle": "We help Bristol neighborhoods make greener, safer places to meet, grow and play."
         }
       }
     ]
@@ -1843,8 +1836,8 @@
         "type": "navbar",
         "props": {
           "href": "#contact",
-          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
-          "label": "Reserve a table",
+          "items": ["Our menu | /services", "Build your bowl | /services", "Find us | /about"],
+          "label": "See the menu",
           "content": "Neighbourhood Table"
         }
       },
@@ -1855,10 +1848,10 @@
           "href": "#contact",
           "tone": "default",
           "align": "left",
-          "label": "Reserve a table",
-          "content": "Come hungry. Leave part of the family.",
-          "eyebrow": "Seasonal food. Generous hospitality.",
-          "subtitle": "A neighborhood kitchen celebrating excellent ingredients, good company and unhurried evenings."
+          "label": "Explore the menu",
+          "content": "Good food. Better mood.",
+          "eyebrow": "Los Angeles, let’s eat well.",
+          "subtitle": "Bright bowls. Fresh greens. Feel-good smoothies. A little everyday goodness, made your way."
         }
       },
       {
@@ -1883,23 +1876,31 @@
         "id": "9-features",
         "type": "features",
         "props": {
+          "variant": "menu",
           "tone": "muted",
-          "content": "A table for every occasion",
+          "content": "A whole lot of good.",
+          "subtitle": "Fresh favorites, built from bright ingredients and made to keep your day moving.",
           "entries": [
             {
-              "body": "Produce-led cooking that follows the market and the moment.",
-              "title": "A seasonal menu"
+              "body": "Quinoa, roasted sweet potato, avocado, chickpeas, baby kale and lemon-tahini dressing.",
+              "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=84",
+              "meta": "Bowls · $13.95 · 560 cal · 18g protein",
+              "title": "The Verde Bowl"
             },
             {
-              "body": "Private dining and generous shared plates for memorable occasions.",
-              "title": "Gather together"
+              "body": "Brown rice, grilled chicken, roasted carrots, broccoli, pickled cabbage and golden turmeric dressing.",
+              "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=84",
+              "meta": "Bowls · $14.95 · 620 cal · 38g protein",
+              "title": "Golden Harvest Bowl"
             },
             {
-              "body": "Good relationships with the growers and makers behind every plate.",
-              "title": "From nearby"
+              "body": "Baby greens, avocado, cucumber, edamame, crunchy seeds and herb dressing.",
+              "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=84",
+              "meta": "Salads · $12.95 · 410 cal · 16g protein",
+              "title": "Green Goddess Salad"
             }
           ],
-          "eyebrow": "What we do"
+          "eyebrow": "The everyday favorites"
         }
       },
       {
@@ -1907,22 +1908,22 @@
         "type": "steps",
         "props": {
           "tone": "default",
-          "content": "Make an evening of it",
+          "content": "Your bowl. Your rules.",
           "entries": [
             {
-              "body": "Book a date for dinner, a celebration or a long lunch.",
-              "title": "01 · Choose your table"
+              "body": "Grains or greens, made fresh when you order.",
+              "title": "A good foundation"
             },
             {
-              "body": "Our team will help you find a menu and a bottle to match.",
-              "title": "02 · Settle in"
+              "body": "Choose the protein that fits your day.",
+              "title": "A little staying power"
             },
             {
-              "body": "Good food and good company are never in a hurry.",
-              "title": "03 · Stay a while"
+              "body": "Add seasonal toppings, then finish with your favorite dressing.",
+              "title": "All the colorful things"
             }
           ],
-          "eyebrow": "Our approach"
+          "eyebrow": "You’re the main ingredient"
         }
       },
       {
@@ -1946,10 +1947,10 @@
         "props": {
           "href": "#contact",
           "tone": "gradient",
-          "label": "Reserve a table",
-          "content": "We saved you a seat",
-          "eyebrow": "Get started",
-          "subtitle": "Choose a time and we’ll take care of the welcome."
+          "label": "Find your Verde",
+          "content": "Find your Verde.",
+          "eyebrow": "Verde Perks",
+          "subtitle": "Fresh updates, local happenings and a little extra goodness in your inbox."
         }
       },
       {
@@ -1959,7 +1960,7 @@
           "alt": "Replace this example content with your business details.",
           "items": ["Services | #services", "Contact | #contact"],
           "content": "Neighbourhood Table",
-          "subtitle": "A neighborhood kitchen celebrating excellent ingredients, good company and unhurried evenings."
+          "subtitle": "Real food. Good energy. Made for Los Angeles."
         }
       }
     ]
@@ -2096,7 +2097,7 @@
     ]
   },
   {
-    "name": "Property Collection",
+    "name": "Cove & Key Realty",
     "category": "Real Estate",
     "plans": ["Basic", "Pro", "Enterprise"],
     "data": [
@@ -2105,9 +2106,9 @@
         "type": "navbar",
         "props": {
           "href": "#contact",
-          "items": ["Approach | #approach", "Services | #services", "Contact | #contact"],
-          "label": "Explore available homes",
-          "content": "Property Collection"
+          "items": ["Find a home | /services", "Neighborhoods | /about", "Our people | /about"],
+          "label": "Request a valuation",
+          "content": "Cove & Key Realty"
         }
       },
       {
@@ -2117,26 +2118,26 @@
           "href": "#contact",
           "tone": "default",
           "align": "left",
-          "label": "Explore available homes",
-          "content": "Find a place that feels like yours",
-          "eyebrow": "Homes with a point of view",
-          "subtitle": "A considered collection of homes, with local guidance from the first viewing to the final signature."
+          "label": "Explore coastal homes",
+          "content": "Find your place, by the coast.",
+          "eyebrow": "San Diego real estate · A coastal perspective",
+          "subtitle": "Homes with a view. A life with a little more room. Buy, sell or rent along San Diego’s beautiful coastline."
         }
       },
       {
         "id": "2-logos",
         "type": "logos",
         "props": {
-          "content": "A trusted local partner",
+          "content": "Local knowledge. Personal guidance. Room to move.",
           "entries": [
             {
-              "title": "Personal service"
+              "title": "Local knowledge"
             },
             {
-              "title": "Clear advice"
+              "title": "Personal guidance"
             },
             {
-              "title": "Care in the details"
+              "title": "Your next chapter"
             }
           ]
         }
@@ -2145,23 +2146,31 @@
         "id": "2-features",
         "type": "features",
         "props": {
+          "variant": "property-listings",
           "tone": "muted",
-          "content": "A better way to move",
+          "content": "Coastal homes, considered.",
+          "subtitle": "A first look at homes chosen for the way they live, not just the way they photograph.",
           "entries": [
             {
-              "body": "Thoughtfully selected homes with the details buyers actually need.",
-              "title": "Curated listings"
+              "body": "4 bedrooms · 3.5 baths · 2,860 sq ft · La Jolla",
+              "image": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=84",
+              "meta": "Single family · Ocean view · For sale · $2,850,000",
+              "title": "The Ocean Retreat"
             },
             {
-              "body": "Neighborhood knowledge, practical advice and candid answers.",
-              "title": "Local perspective"
+              "body": "3 bedrooms · 2 baths · 1,840 sq ft · Del Mar",
+              "image": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=84",
+              "meta": "Cottage · Village living · For sale · $1,950,000",
+              "title": "The Coastal Cottage"
             },
             {
-              "body": "A clear process through offers, inspections and closing.",
-              "title": "Steady guidance"
+              "body": "2 bedrooms · 2 baths · 1,450 sq ft · Coronado",
+              "image": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=84",
+              "meta": "Condo · Coastal · For sale · $1,275,000",
+              "title": "The Island Residence"
             }
           ],
-          "eyebrow": "What we do"
+          "eyebrow": "A few places to fall for"
         }
       },
       {
@@ -2169,34 +2178,34 @@
         "type": "steps",
         "props": {
           "tone": "default",
-          "content": "From search to keys",
+          "content": "One coastline. So many ways to call it home.",
           "entries": [
             {
-              "body": "Set your priorities, timing and budget with a local advisor.",
-              "title": "01 · Tell us what matters"
+              "body": "Walkable village streets, ocean views and a little everyday theater.",
+              "title": "La Jolla"
             },
             {
-              "body": "Compare the homes and neighborhoods that fit your brief.",
-              "title": "02 · View with context"
+              "body": "A slower rhythm, beautiful beaches and a town that feels like itself.",
+              "title": "Del Mar"
             },
             {
-              "body": "Get coordinated support through negotiation and closing.",
-              "title": "03 · Move forward well"
+              "body": "Island ease, historic character and the water always close by.",
+              "title": "Coronado"
             }
           ],
-          "eyebrow": "Our approach"
+          "eyebrow": "Find your kind of coastal"
         }
       },
       {
         "id": "2-testimonial",
         "type": "testimonials",
         "props": {
-          "content": "Good work is felt in the details",
+          "content": "A move should feel like a beginning.",
           "entries": [
             {
-              "body": "The team listened, explained every step and made the whole experience feel considered from beginning to end.",
-              "meta": "Client, Real Estate",
-              "title": "A client we had the pleasure of working with"
+              "body": "They listened to what home meant to us—not just our budget. Every conversation made us feel more confident about our next step.",
+              "meta": "Emily & James · Finding a home in La Jolla",
+              "title": "A note from a recent move"
             }
           ],
           "eyebrow": "A note from a client"
@@ -2208,10 +2217,10 @@
         "props": {
           "href": "#contact",
           "tone": "gradient",
-          "label": "Explore available homes",
-          "content": "Your next chapter starts here",
-          "eyebrow": "Get started",
-          "subtitle": "Tell us what home looks like to you and we’ll help you find it."
+          "label": "Request a valuation",
+          "content": "What’s your coastal home worth?",
+          "eyebrow": "Your home. Its next chapter.",
+          "subtitle": "Request a complimentary, personal valuation shaped by your home, your neighborhood and what comes next."
         }
       },
       {
@@ -2220,8 +2229,8 @@
         "props": {
           "alt": "Replace this example content with your business details.",
           "items": ["Services | #services", "Contact | #contact"],
-          "content": "Property Collection",
-          "subtitle": "A considered collection of homes, with local guidance from the first viewing to the final signature."
+          "content": "Cove & Key Realty",
+          "subtitle": "Good people. Local perspective. A place to call your own."
         }
       }
     ]

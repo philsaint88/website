@@ -115,6 +115,7 @@ model Site {
   deletedAt   DateTime?
   pages       Page[]
   versions    SiteVersion[]
+  inquiries   SiteInquiry[]
   owner       User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   @@index([ownerId])
 }
@@ -174,6 +175,19 @@ model Template {
   category String
   data     Json
   plans    SubscriptionPlan[]
+}
+
+model SiteInquiry {
+  id        String   @id @default(cuid())
+  siteId    String
+  name      String
+  email     String
+  subject   String?
+  message   String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  @@index([siteId, createdAt])
 }
 
 /// Durable background job (email delivery etc.) claimed by the worker or the
