@@ -6,10 +6,14 @@ declare module 'next-auth' {
     user: {
       id: string
       role: AppRole
+      tokenVersion: number
+      impersonatorId?: string
     } & DefaultSession['user']
   }
 
   interface User {
     role?: AppRole
+    tokenVersion?: number
+    impersonatorId?: string
   }
 }

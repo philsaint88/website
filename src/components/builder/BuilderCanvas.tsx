@@ -1,11 +1,12 @@
 'use client'
 import type { ButtonHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+import Link from 'next/link'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import clsx from 'clsx'
 import { BlockView } from './BlockView'
-import { getBlockSpec, type BuilderNode, type BuilderNodeProps } from './types'
+import { getBlockSpec, siteThemeStyle, type BuilderNode, type BuilderNodeProps } from './types'
 
 export function BuilderCanvas({
   nodes,
@@ -37,27 +38,47 @@ export function BuilderCanvas({
       ref={setNodeRef}
       role="region"
       aria-label="Canvas"
+      style={siteThemeStyle(nodes)}
       className={clsx(
-        'min-h-[24rem] space-y-3 rounded-2xl border border-dashed p-4 transition',
+        'light min-h-[24rem] space-y-3 rounded-2xl border border-dashed bg-ink-900/70 p-4 text-slate-200 transition',
         isOver ? 'border-indigo-400/60 bg-indigo-500/[0.06]' : 'border-line/10'
       )}
     >
       {nodes.length === 0 ? (
-        <div className="flex h-full min-h-[21rem] flex-col items-center justify-center gap-2 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-surface/5 text-slate-500 ring-1 ring-inset ring-line/10">
+        <div className="flex h-full min-h-[30rem] flex-col items-center justify-center gap-5 rounded-xl bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,.09),transparent_56%)] px-6 py-12 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-400/20 to-violet-500/10 text-indigo-200 ring-1 ring-inset ring-indigo-300/20">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
               <path
-                d="M12 5v14M5 12h14"
+                d="M4 6h16M4 12h10M4 18h16"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.6"
                 strokeLinecap="round"
               />
             </svg>
           </span>
-          <p className="text-sm font-medium text-slate-300">Drop blocks here</p>
-          <p className="text-xs text-slate-500">
-            Drag an element from the palette to start building.
-          </p>
+          <div className="max-w-lg">
+            <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Give every page a clear point of view.
+            </h3>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-400">
+              Choose a complete multi-page starting point, then tailor the pages, sections and
+              imagery to your business.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/templates"
+              className="inline-flex min-h-11 items-center rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition hover:-translate-y-0.5 hover:from-indigo-400 hover:to-violet-400"
+            >
+              Explore multi-page templates
+            </Link>
+            <a
+              href="#block-library"
+              className="inline-flex min-h-11 items-center rounded-xl border border-line/15 px-4 text-sm font-medium text-slate-300 transition hover:border-line/30 hover:text-white"
+            >
+              Build with sections
+            </a>
+          </div>
         </div>
       ) : (
         <SortableContext

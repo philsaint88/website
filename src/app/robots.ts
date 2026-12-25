@@ -11,9 +11,15 @@ export default function robots(): MetadataRoute.Robots {
           '/dashboard',
           '/builder',
           '/preview',
+          '/templates',
+          '/account',
+          '/sites',
+          '/admin',
+          '/domain-site',
           '/api/',
           '/verify-email',
-          '/reset-password'
+          '/reset-password',
+          '/resend-verification'
         ]
       }
     ],

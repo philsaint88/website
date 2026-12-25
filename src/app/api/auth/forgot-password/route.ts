@@ -5,12 +5,12 @@ import { logger } from '@/lib/logger'
 import { requestIdFromHeaders } from '@/lib/request-id'
 import { forgotPasswordSchema } from '@/lib/validation'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
-import { sendPasswordResetEmail } from '@/lib/mail'
+import { queuePasswordResetEmail } from '@/lib/jobs'
 import { appUrl } from '@/lib/env'
 
 export async function POST(req: Request) {
   const requestId = requestIdFromHeaders(req.headers)
-  const limit = rateLimit(`forgot:${clientIp(req)}`, 5, 60_000)
+  const limit = await rateLimit(`forgot:${clientIp(req)}`, 5, 60_000)
   if (!limit.ok) {
     return NextResponse.json(
       { error: 'Too many requests. Please try again shortly.' },
@@ -36,11 +36,7 @@ export async function POST(req: Request) {
       const expires = new Date(Date.now() + 1000 * 60 * 30)
       await prisma.passwordResetToken.create({ data: { userId: user.id, token, expires } })
 
-      try {
-        await sendPasswordResetEmail(email, `${appUrl()}/reset-password?token=${token}`)
-      } catch (mailError) {
-        logger.error('password_reset_email_failed', { requestId, email, error: mailError })
-      }
+      await queuePasswordResetEmail(email, `${appUrl()}/reset-password?token=${token}`)
     }
 
     // Always the same response, whether or not the account exists.

@@ -3,14 +3,16 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 
-const items = [
+const baseItems = [
   { label: 'Dashboard', href: '/dashboard' },
   { label: 'Builder', href: '/builder' },
-  { label: 'Templates', href: '/templates' }
+  { label: 'Templates', href: '/templates' },
+  { label: 'Account', href: '/account' }
 ]
 
-export function AppNav() {
+export function AppNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname()
+  const items = isAdmin ? [...baseItems, { label: 'Admin', href: '/admin' }] : baseItems
   return (
     <nav className="hidden items-center gap-1 text-sm sm:flex">
       {items.map((item) => {

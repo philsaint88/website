@@ -4,8 +4,10 @@ import { redirect } from 'next/navigation'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
+import { logAudit } from '@/lib/audit'
 import { AuthShell } from '@/components/layout/AuthShell'
 import { Button } from '@/components/ui/Button'
+import { passwordSchema, PASSWORD_HASH_ROUNDS } from '@/lib/validation'
 import { RequestResetForm } from './RequestResetForm'
 
 export const metadata: Metadata = {
@@ -17,9 +19,17 @@ async function updatePassword(token: string, password: string) {
   const prt = await prisma.passwordResetToken.findUnique({ where: { token } })
   if (!prt) return false
   if (prt.expires < new Date()) return false
-  const hash = await bcrypt.hash(password, 10)
-  await prisma.user.update({ where: { id: prt.userId }, data: { passwordHash: hash } })
-  await prisma.passwordResetToken.delete({ where: { token } })
+  const hash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS)
+  await prisma.$transaction([
+    // Bumping tokenVersion invalidates every existing JWT for this account.
+    prisma.user.update({
+      where: { id: prt.userId },
+      data: { passwordHash: hash, tokenVersion: { increment: 1 } }
+    }),
+    // Invalidate every outstanding reset link for this account, not just the
+    // one that was used.
+    prisma.passwordResetToken.deleteMany({ where: { userId: prt.userId } })
+  ])
   return true
 }
 
@@ -32,15 +42,19 @@ export default async function ResetPasswordPage({
 
   async function reset(formData: FormData) {
     'use server'
-    const password = String(formData.get('password') || '')
     if (!token) redirect('/reset-password?error=invalid')
+    const parsed = passwordSchema.safeParse(String(formData.get('password') || ''))
+    if (!parsed.success) {
+      redirect(`/reset-password?token=${encodeURIComponent(token)}&error=password`)
+    }
     let ok = false
     try {
-      ok = await updatePassword(token, password)
+      ok = await updatePassword(token, parsed.data)
     } catch (error) {
       logger.error('reset_password_failed', { error: String(error) })
       ok = false
     }
+    if (ok) await logAudit({ action: 'auth.password_reset' })
     redirect(ok ? '/signin' : '/reset-password?error=invalid')
   }
 
@@ -74,7 +88,9 @@ export default async function ResetPasswordPage({
       <form action={reset} className="space-y-4">
         {error && (
           <p className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200">
-            This reset link is invalid or has expired. Request a new one.
+            {error === 'password'
+              ? 'Password must be between 8 and 72 characters.'
+              : 'This reset link is invalid or has expired. Request a new one.'}
           </p>
         )}
         <div className="space-y-1.5">
@@ -91,6 +107,7 @@ export default async function ResetPasswordPage({
             autoComplete="new-password"
             className="field"
           />
+          <p className="text-xs text-slate-500">Use 8–72 characters. A passphrase works well.</p>
         </div>
         <Button type="submit" className="w-full">
           Update password

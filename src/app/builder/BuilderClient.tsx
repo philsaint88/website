@@ -1,6 +1,7 @@
 'use client'
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import clsx from 'clsx'
@@ -16,11 +17,231 @@ import {
   type BuilderNodeProps,
   type NodeType
 } from '@/components/builder/types'
-import { savePage, publishSite, unpublishSite, restoreVersion } from './actions'
+import { normalizePagePath } from '@/lib/pages'
+import {
+  savePage,
+  publishSite,
+  unpublishSite,
+  restoreVersion,
+  createPage,
+  deletePage
+} from './actions'
 
 type Status = 'idle' | 'saving' | 'saved' | 'error'
 
 type VersionSummary = { id: string; version: number; createdAt: string }
+type PageStarter = 'blank' | 'about' | 'services' | 'contact' | 'portfolio'
+const PAGE_STARTER_PATHS: Record<PageStarter, string> = {
+  blank: '/new-page',
+  about: '/about',
+  services: '/services',
+  contact: '/contact',
+  portfolio: '/work'
+}
+
+function buildPageStarter(
+  starter: PageStarter,
+  path: string,
+  currentNodes: BuilderNode[],
+  pagePaths: string[],
+  allowedTypes: string[]
+): BuilderNode[] {
+  if (starter === 'blank') return []
+  const make = (type: NodeType, props: Partial<BuilderNodeProps> = {}): BuilderNode | null => {
+    if (!allowedTypes.includes(type)) return null
+    const node = createNode(type)
+    return { ...node, props: { ...node.props, ...props } }
+  }
+  const titleForPath = (value: string) => {
+    if (value === '/') return 'Home'
+    const segments = value.split('/').filter(Boolean)
+    const lastSegment = segments[segments.length - 1] ?? 'page'
+    return lastSegment.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
+  }
+  const paths = Array.from(new Set([...pagePaths, path]))
+  const navSource = currentNodes.find((node) => node.type === 'navbar')
+  const footerSource = currentNodes.find((node) => node.type === 'footer')
+  const nav = navSource ? cloneNode(navSource) : createNode('navbar')
+  nav.props.items = paths.map((value) => `${titleForPath(value)} | ${value}`)
+  const footer = footerSource ? cloneNode(footerSource) : createNode('footer')
+  footer.props.items = paths.map((value) => `${titleForPath(value)} | ${value}`)
+  const heroCopy: Record<Exclude<PageStarter, 'blank'>, [string, string]> = {
+    about: [
+      'A clear point of view, built around people',
+      'The principles, people and perspective behind the work.'
+    ],
+    services: [
+      'Expertise for the work ahead',
+      'Explore practical ways to move your next project forward.'
+    ],
+    contact: [
+      'Let’s start with a conversation',
+      'Share a little about what you need. We’ll help define a useful next step.'
+    ],
+    portfolio: [
+      'Selected work, thoughtfully made',
+      'A closer look at the projects, choices and craft behind the outcomes.'
+    ]
+  }
+  const [headline, subtitle] = heroCopy[starter]
+  const nodes: BuilderNode[] = [nav]
+  const hero = make('hero', {
+    eyebrow: titleForPath(path),
+    content: headline,
+    subtitle,
+    label: starter === 'contact' ? 'Get in touch' : 'Start a conversation',
+    href: '/contact',
+    src: '',
+    heroLayout: starter === 'portfolio' ? 'editorial' : 'split'
+  })
+  if (hero) nodes.push(hero)
+
+  if (starter === 'about') {
+    const intro = make('text', {
+      content:
+        'Good work starts with listening closely, making the important choices visible, and staying accountable for the details.',
+      align: 'left'
+    })
+    const values = make('features', {
+      eyebrow: 'What guides us',
+      content: 'A practical foundation for lasting work',
+      entries: [
+        {
+          title: 'Start with context',
+          body: 'Understand the people, place and constraints before choosing a direction.'
+        },
+        {
+          title: 'Make it useful',
+          body: 'Turn a clear point of view into experiences people can understand and use.'
+        },
+        {
+          title: 'Stay accountable',
+          body: 'Keep decisions, progress and next steps visible throughout the work.'
+        }
+      ]
+    })
+    if (intro) nodes.push(intro)
+    if (values) nodes.push(values)
+    else {
+      const principles = make('list', {
+        items: [
+          'Start with a clear understanding of people and context.',
+          'Make important choices easy to see and explain.',
+          'Keep progress and next steps visible.'
+        ]
+      })
+      if (principles) nodes.push(principles)
+    }
+  } else if (starter === 'services') {
+    const services = make('features', {
+      eyebrow: 'Capabilities',
+      content: 'Ways we can work together',
+      entries: [
+        {
+          title: 'Strategy',
+          body: 'Clarify the audience, opportunity and priorities that shape the brief.'
+        },
+        {
+          title: 'Design',
+          body: 'Build a coherent identity and page system around the strongest story.'
+        },
+        { title: 'Delivery', body: 'Prepare the site, content and details for a confident launch.' }
+      ]
+    })
+    const process = make('steps', {
+      eyebrow: 'How it works',
+      content: 'A clear path from brief to launch',
+      entries: [
+        { title: 'Discover', body: 'Align on goals, audience, content and constraints.' },
+        { title: 'Shape', body: 'Agree on the story, structure and visual direction.' },
+        { title: 'Deliver', body: 'Build, review and prepare the complete site for launch.' }
+      ]
+    })
+    if (services) nodes.push(services)
+    else {
+      const serviceList = make('list', {
+        items: [
+          'Strategy — clarify the audience, opportunity and priorities.',
+          'Design — shape the identity, content and page system.',
+          'Delivery — build, review and prepare the site for launch.'
+        ]
+      })
+      if (serviceList) nodes.push(serviceList)
+    }
+    if (process) nodes.push(process)
+    else {
+      const processCopy = make('text', {
+        content:
+          'Work moves through discovery, design and delivery. Add the milestones, timing and people involved in your process.'
+      })
+      if (processCopy) nodes.push(processCopy)
+    }
+  } else if (starter === 'contact') {
+    const contact = make('contact', {
+      eyebrow: 'Contact',
+      content: 'Choose the best way to reach us',
+      subtitle: 'Replace these clearly marked examples with your real contact details.',
+      entries: [
+        { title: 'Email', meta: 'hello@yourdomain.com', body: 'Add the address your team checks.' },
+        { title: 'Phone', meta: '+1 555 0100', body: 'Add your number and response hours.' },
+        {
+          title: 'Location',
+          meta: 'Your business address',
+          body: 'Add directions or appointment details.'
+        }
+      ]
+    })
+    if (contact) nodes.push(contact)
+    const faq = make('faq', {
+      content: 'Before you get in touch',
+      entries: [
+        {
+          title: 'What should I include?',
+          body: 'Share your goal, timing and any useful background. A short note is enough to begin.'
+        },
+        {
+          title: 'When will I hear back?',
+          body: 'Add your usual response window here so people know what to expect.'
+        }
+      ]
+    })
+    if (faq) nodes.push(faq)
+  } else {
+    const work = make('gallery', {
+      eyebrow: 'Selected work',
+      content: 'Projects shaped around the brief',
+      subtitle: 'Replace these images with projects you are proud to share.',
+      items: ['/placeholder.svg', '/placeholder.svg', '/placeholder.svg']
+    })
+    const note = make('text', {
+      content:
+        'Add a short case study for each project: the challenge, the decisions you made and what changed.'
+    })
+    if (work) nodes.push(work)
+    else {
+      const projectList = make('list', {
+        items: [
+          'Project name — describe the challenge and work delivered.',
+          'Project name — show the decisions, craft and outcome.',
+          'Project name — add a short case study and a real visual.'
+        ]
+      })
+      if (projectList) nodes.push(projectList)
+    }
+    if (note) nodes.push(note)
+  }
+
+  const cta = make('cta', {
+    eyebrow: 'Next step',
+    content: 'Have a project in mind?',
+    subtitle: 'Tell us what you are working on and where you need a hand.',
+    label: 'Get in touch',
+    href: '/contact'
+  })
+  if (starter !== 'contact' && cta) nodes.push(cta)
+  nodes.push(footer)
+  return nodes
+}
 
 /** Undo/redo stacks over the canvas node list. `present` is what's on screen. */
 type NodeHistory = { past: BuilderNode[][]; present: BuilderNode[]; future: BuilderNode[][] }
@@ -36,6 +257,8 @@ const DEVICES: Device[] = ['desktop', 'tablet', 'mobile']
 export function BuilderClient({
   initialNodes,
   initialUpdatedAt,
+  initialPath,
+  pages,
   siteId,
   allowedTypes,
   slug,
@@ -45,6 +268,8 @@ export function BuilderClient({
 }: {
   initialNodes: BuilderNode[]
   initialUpdatedAt: string | null
+  initialPath: string
+  pages: string[]
   siteId?: string
   allowedTypes: string[]
   slug: string | null
@@ -52,12 +277,18 @@ export function BuilderClient({
   publishedAt: string | null
   versions: VersionSummary[]
 }) {
+  const router = useRouter()
   const [nodeHistory, setNodeHistory] = useState<NodeHistory>({
     past: [],
     present: initialNodes,
     future: []
   })
   const nodes = nodeHistory.present
+  const [pagePaths, setPagePaths] = useState<string[]>(pages.length > 0 ? pages : ['/'])
+  const [currentPath, setCurrentPath] = useState(initialPath)
+  const [newPagePath, setNewPagePath] = useState('')
+  const [newPageStarter, setNewPageStarter] = useState<PageStarter>('about')
+  const [pageBusy, setPageBusy] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(initialNodes[0]?.id ?? null)
   // Block currently being edited in place on the canvas (a spec-declared field).
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -77,25 +308,38 @@ export function BuilderClient({
   const siteIdRef = useRef(siteId)
   // Last `updatedAt` the server reported for the draft page (optimistic-concurrency token).
   const updatedAtRef = useRef(initialUpdatedAt)
+  const currentPathRef = useRef(initialPath)
+  const nodesRef = useRef<BuilderNode[]>(nodes)
+  const dirtyRef = useRef(false)
+  const saveErrorRef = useRef('')
+  currentPathRef.current = currentPath
+  nodesRef.current = nodes
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
 
   async function saveNow(next: BuilderNode[], options?: { force?: boolean }): Promise<boolean> {
-    if (timer.current) clearTimeout(timer.current)
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
     setStatus('saving')
     setSaveError('')
     const result = await savePage({
       siteId: siteIdRef.current,
       nodes: next,
-      baseUpdatedAt: options?.force ? null : updatedAtRef.current
+      baseUpdatedAt: options?.force ? null : updatedAtRef.current,
+      path: currentPathRef.current
     })
     if (result.ok) {
       siteIdRef.current = result.siteId
       updatedAtRef.current = result.updatedAt
+      dirtyRef.current = false
+      saveErrorRef.current = ''
       setConflict(false)
       setStatus('saved')
       return true
     }
+    saveErrorRef.current = result.error
     setSaveError(result.error)
     setStatus('error')
     if (result.conflict) setConflict(true)
@@ -105,12 +349,111 @@ export function BuilderClient({
   function persist(next: BuilderNode[]) {
     // Pause autosave while a conflict is unresolved so we don't loop on writes.
     if (conflict) return
+    dirtyRef.current = true
     setStatus('saving')
     setSaveError('')
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {
+      timer.current = null
       void saveNow(next)
     }, 600)
+  }
+
+  // Flush a pending debounced save when the builder unmounts (leaving the page,
+  // switching pages) and warn before closing the tab with unsaved edits.
+  useEffect(() => {
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      if (dirtyRef.current || timer.current) {
+        event.preventDefault()
+        event.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload)
+      if (timer.current) {
+        clearTimeout(timer.current)
+        timer.current = null
+        if (dirtyRef.current) void saveNow(nodesRef.current)
+      }
+    }
+    // Mount-only: refs hold the latest values.
+  }, [])
+
+  async function switchPage(target: string) {
+    if (target === currentPath || pageBusy) return
+    setPageBusy(true)
+    try {
+      const saved = await saveNow(nodes)
+      if (!saved) {
+        setNotice({
+          tone: 'error',
+          text: saveErrorRef.current || 'Save failed before switching pages.'
+        })
+        return
+      }
+      const id = siteIdRef.current
+      if (!id) return
+      router.push(`/builder?site=${encodeURIComponent(id)}&page=${encodeURIComponent(target)}`)
+    } finally {
+      setPageBusy(false)
+    }
+  }
+
+  async function onAddPage() {
+    const normalized = normalizePagePath(newPagePath || PAGE_STARTER_PATHS[newPageStarter])
+    if (!normalized || normalized === '/') {
+      setNotice({ tone: 'error', text: 'Enter a page path such as /about.' })
+      return
+    }
+    if (pagePaths.includes(normalized)) {
+      setNotice({ tone: 'error', text: 'A page with that path already exists.' })
+      return
+    }
+    setPageBusy(true)
+    setNotice(null)
+    try {
+      const saved = await saveNow(nodes)
+      if (!saved) {
+        setNotice({
+          tone: 'error',
+          text: saveErrorRef.current || 'Save failed before adding a page.'
+        })
+        return
+      }
+      const id = siteIdRef.current
+      if (!id) return
+      const pageNodes = buildPageStarter(newPageStarter, normalized, nodes, pagePaths, allowedTypes)
+      const result = await createPage({ siteId: id, path: normalized, nodes: pageNodes })
+      if (!result.ok) {
+        setNotice({ tone: 'error', text: result.error })
+        return
+      }
+      setPagePaths((prev) => [...prev, result.path].sort((a, b) => a.localeCompare(b)))
+      setNewPagePath('')
+      setNewPageStarter('about')
+      router.push(`/builder?site=${encodeURIComponent(id)}&page=${encodeURIComponent(result.path)}`)
+    } finally {
+      setPageBusy(false)
+    }
+  }
+
+  async function onDeletePage() {
+    if (currentPath === '/' || pageBusy) return
+    const id = siteIdRef.current
+    if (!id) return
+    setPageBusy(true)
+    setNotice(null)
+    try {
+      const result = await deletePage({ siteId: id, path: currentPath })
+      if (!result.ok) {
+        setNotice({ tone: 'error', text: result.error })
+        return
+      }
+      router.push(`/builder?site=${encodeURIComponent(id)}`)
+    } finally {
+      setPageBusy(false)
+    }
   }
 
   function update(next: BuilderNode[]) {
@@ -245,7 +588,10 @@ export function BuilderClient({
     try {
       const saved = await saveNow(nodes)
       if (!saved) {
-        setNotice({ tone: 'error', text: saveError || 'Save failed before publishing.' })
+        setNotice({
+          tone: 'error',
+          text: saveErrorRef.current || 'Save failed before publishing.'
+        })
         return
       }
       const result = await publishSite({ siteId: id })
@@ -298,6 +644,8 @@ export function BuilderClient({
         // A restore is a fresh starting point: drop both undo and redo stacks.
         setNodeHistory({ past: [], present: result.nodes, future: [] })
         setSelectedId(result.nodes[0]?.id ?? null)
+        updatedAtRef.current = result.updatedAt
+        setConflict(false)
         setStatus('saved')
         setNotice({ tone: 'ok', text: 'Restored to draft. Publish to make it live.' })
       } else {
@@ -519,46 +867,139 @@ export function BuilderClient({
 
       {/* Workspace */}
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <div className="grid gap-6 lg:grid-cols-[16rem_1fr] xl:grid-cols-[16rem_1fr_18rem]">
+        <div className="grid gap-5 lg:grid-cols-[19rem_1fr] xl:grid-cols-[19rem_1fr_18rem] 2xl:grid-cols-[21rem_1fr_18rem]">
           <aside className="surface h-max space-y-6 p-4">
             <div>
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                Pages
+              </h2>
+              <ul className="space-y-1.5">
+                {pagePaths.map((p) => {
+                  const active = p === currentPath
+                  return (
+                    <li key={p} className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void switchPage(p)}
+                        disabled={pageBusy}
+                        aria-current={active ? 'page' : undefined}
+                        className={clsx(
+                          'min-h-11 min-w-0 flex-1 truncate rounded-lg border px-3 py-2 text-left text-sm transition',
+                          active
+                            ? 'border-indigo-400/50 bg-indigo-500/10 text-slate-100'
+                            : 'border-line/5 bg-surface/[0.02] text-slate-300 hover:border-line/20'
+                        )}
+                      >
+                        {p === '/' ? 'Home (/)' : p}
+                      </button>
+                      {active && p !== '/' && (
+                        <button
+                          type="button"
+                          onClick={() => void onDeletePage()}
+                          disabled={pageBusy}
+                          aria-label={`Delete page ${p}`}
+                          title="Delete page"
+                          className="grid h-11 w-11 place-items-center rounded-lg border border-line/10 text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300 disabled:pointer-events-none disabled:opacity-40"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void onAddPage()
+                }}
+                className="mt-2 flex items-center gap-1.5"
+              >
+                <div className="grid min-w-0 flex-1 gap-2">
+                  <label className="min-w-0 space-y-1">
+                    <span className="block text-[10px] font-medium text-slate-400">Page path</span>
+                    <input
+                      value={newPagePath}
+                      onChange={(event) => setNewPagePath(event.target.value)}
+                      placeholder={PAGE_STARTER_PATHS[newPageStarter]}
+                      aria-label="New page path"
+                      className="field h-11 min-w-0 px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="min-w-0 space-y-1">
+                    <span className="block text-[10px] font-medium text-slate-400">Start from</span>
+                    <select
+                      value={newPageStarter}
+                      onChange={(event) => {
+                        const next = event.target.value as PageStarter
+                        setNewPageStarter(next)
+                        if (
+                          !newPagePath ||
+                          Object.values(PAGE_STARTER_PATHS).includes(newPagePath)
+                        ) {
+                          setNewPagePath('')
+                        }
+                      }}
+                      aria-label="Page starter layout"
+                      className="field h-11 min-w-0 px-3 py-2 text-sm"
+                    >
+                      <option value="about">About page</option>
+                      <option value="services">Services page</option>
+                      <option value="contact">Contact page</option>
+                      <option value="portfolio">Portfolio page</option>
+                      <option value="blank">Blank page</option>
+                    </select>
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  disabled={pageBusy}
+                  className="h-11 shrink-0 rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 px-4 text-sm font-semibold text-white transition hover:from-indigo-400 hover:to-violet-400 disabled:pointer-events-none disabled:opacity-40"
+                >
+                  Create
+                </button>
+              </form>
+            </div>
+            <div id="block-library" className="scroll-mt-24 border-t border-line/5 pt-4">
               <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
                 Blocks
               </h2>
               <Palette allowedTypes={allowedTypes} onAdd={addNode} />
             </div>
-            <div className="border-t border-line/5 pt-4">
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                History
-              </h2>
-              {history.length === 0 ? (
-                <p className="text-xs text-slate-500">Publish to create a restore point.</p>
-              ) : (
-                <ul className="space-y-1.5">
-                  {history.map((v) => (
-                    <li
-                      key={v.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-line/5 bg-surface/[0.02] px-2.5 py-2"
-                    >
-                      <span className="text-xs text-slate-300">
-                        v{v.version}
-                        <span className="ml-2 text-slate-500">
-                          {new Date(v.createdAt).toLocaleDateString()}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onRestore(v.id)}
-                        disabled={busy || v.id.startsWith('pending-')}
-                        className="rounded-md px-2 py-1 text-[11px] text-indigo-300 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
+            {currentPath === '/' && (
+              <div className="border-t border-line/5 pt-4">
+                <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                  History
+                </h2>
+                {history.length === 0 ? (
+                  <p className="text-xs text-slate-500">Publish to create a restore point.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {history.map((v) => (
+                      <li
+                        key={v.id}
+                        className="flex items-center justify-between gap-2 rounded-lg border border-line/5 bg-surface/[0.02] px-2.5 py-2"
                       >
-                        Restore
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                        <span className="text-xs text-slate-300">
+                          v{v.version}
+                          <span className="ml-2 text-slate-500">
+                            {new Date(v.createdAt).toLocaleDateString()}
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onRestore(v.id)}
+                          disabled={busy || v.id.startsWith('pending-')}
+                          className="rounded-md px-2 py-1 text-[11px] text-indigo-300 transition hover:bg-surface/5 disabled:pointer-events-none disabled:opacity-40"
+                        >
+                          Restore
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </aside>
 
           <section className="surface p-4">

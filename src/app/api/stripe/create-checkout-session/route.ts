@@ -20,7 +20,10 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.redirect(new URL('/dashboard?error=invalid-plan', url))
 
   const plan = await prisma.subscriptionPlan.findUnique({ where: { id: parsed.data.planId } })
-  if (!plan) return NextResponse.redirect(new URL('/dashboard?error=invalid-plan', url))
+  // Free plans need no checkout session; they are the default tier.
+  if (!plan || plan.priceCents <= 0) {
+    return NextResponse.redirect(new URL('/dashboard?error=invalid-plan', url))
+  }
 
   if (!env.STRIPE_SECRET_KEY) {
     recordMetric('checkout', 'failure', {
@@ -38,15 +41,25 @@ export async function POST(req: Request) {
       where: { userId: user.id },
       select: { stripeCustomerId: true }
     })
-    const price = await stripe.prices.create({
-      currency: 'usd',
-      unit_amount: plan.priceCents,
-      product_data: { name: `Subscription - ${plan.name}` },
-      recurring: { interval: 'month' }
-    })
+    // Reuse the plan's Stripe price; only create one the first time (or after
+    // the stored price is cleared) instead of minting a new price per checkout.
+    let priceId = plan.stripePriceId
+    if (!priceId) {
+      const price = await stripe.prices.create({
+        currency: 'usd',
+        unit_amount: plan.priceCents,
+        product_data: { name: `Subscription - ${plan.name}` },
+        recurring: { interval: 'month' }
+      })
+      priceId = price.id
+      await prisma.subscriptionPlan.update({
+        where: { id: plan.id },
+        data: { stripePriceId: priceId }
+      })
+    }
     const checkout = await stripe.checkout.sessions.create({
       mode: 'subscription',
-      line_items: [{ price: price.id, quantity: 1 }],
+      line_items: [{ price: priceId, quantity: 1 }],
       // Reuse the Stripe customer when we already know it, otherwise let Stripe
       // create one from the email supplied at checkout.
       ...(existing?.stripeCustomerId

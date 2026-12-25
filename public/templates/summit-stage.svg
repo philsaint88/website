@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 825" role="img" aria-label="Conference stage illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f172a" />
+      <stop offset="1" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="beam2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#312e81" />
+      <stop offset="1" stop-color="#6d28d9" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="825" fill="url(#bg)" />
+  <polygon points="140,0 380,0 560,520 220,520" fill="url(#beam)" />
+  <polygon points="1060,0 820,0 640,520 980,520" fill="url(#beam2)" />
+  <polygon points="600,0 470,0 440,520 620,520" fill="url(#beam)" opacity="0.6" />
+  <!-- stage screen -->
+  <rect x="300" y="140" width="600" height="300" rx="18" fill="url(#screen)" stroke="#312e81" stroke-width="10" />
+  <text x="360" y="270" font-family="Georgia, 'Times New Roman', serif" font-size="64" fill="#ffffff">Summit 2026</text>
+  <rect x="360" y="306" width="300" height="14" rx="7" fill="#c7d2fe" opacity="0.8" />
+  <rect x="360" y="336" width="220" height="12" rx="6" fill="#a5b4fc" opacity="0.6" />
+  <rect x="360" y="384" width="150" height="34" rx="17" fill="#22d3ee" />
+  <!-- stage -->
+  <rect x="220" y="470" width="760" height="60" rx="12" fill="#1e293b" />
+  <rect x="200" y="530" width="800" height="38" rx="10" fill="#0b1122" />
+  <!-- speaker -->
+  <g>
+    <circle cx="600" cy="450" r="26" fill="#f5c6a5" />
+    <path d="M552 548c6-46 22-70 48-70s42 24 48 70Z" fill="#4f46e5" />
+    <rect x="648" y="486" width="70" height="10" rx="5" fill="#94a3b8" transform="rotate(-18 648 486)" />
+    <circle cx="722" cy="458" r="8" fill="#cbd5e1" />
+  </g>
+  <!-- audience -->
+  <g fill="#0b1122">
+    <path d="M60 825c18-110 70-160 130-160s112 50 130 160Z" />
+    <path d="M260 825c18-100 64-146 118-146s100 46 118 146Z" />
+    <path d="M450 825c16-92 60-134 108-134s92 42 108 134Z" />
+    <path d="M640 825c18-100 64-146 118-146s100 46 118 146Z" />
+    <path d="M840 825c18-110 70-160 130-160s112 50 130 160Z" />
+  </g>
+  <g fill="#1e293b">
+    <circle cx="190" cy="610" r="34" />
+    <circle cx="378" cy="624" r="32" />
+    <circle cx="558" cy="636" r="30" />
+    <circle cx="758" cy="624" r="32" />
+    <circle cx="970" cy="610" r="34" />
+  </g>
+  <g fill="#818cf8" opacity="0.75">
+    <rect x="168" y="690" width="44" height="8" rx="4" />
+    <rect x="358" y="702" width="40" height="8" rx="4" />
+    <rect x="540" y="712" width="36" height="8" rx="4" />
+    <rect x="740" y="702" width="40" height="8" rx="4" />
+    <rect x="950" y="690" width="44" height="8" rx="4" />
+  </g>
+</svg>

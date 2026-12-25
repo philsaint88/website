@@ -498,8 +498,19 @@ test:integration`), which closes the "Postgres service container for
 **Acceptance criteria**
 
 - [ ] A restore from backup has been performed successfully at least once in a non-prod environment.
-- [ ] `SUPERADMIN` can manage users/plans/templates through the UI.
-- [ ] Feature access is derived from role + plan in one place.
+- [x] `SUPERADMIN` can manage users/plans/templates through the UI.
+- [x] Feature access is derived from role + plan in one place.
+
+> **Implemented (P3).** `src/lib/jobs.ts` + `scripts/worker.ts` + `/api/jobs/process`
+> provide a durable retrying job queue for email; `/api/health` and `/api/ready` are
+> the liveness/readiness probes; `Dockerfile` (runner/migrate/worker targets) and
+> `docker-compose.yml` containerize the stack; `scripts/db-backup.mjs` /
+> `scripts/db-restore.mjs` wrap `pg_dump`/`pg_restore` with a confirmation guard;
+> `AuditLog` + `src/lib/audit.ts` record sensitive actions; `/admin` gives
+> ADMIN/SUPERADMIN access to users, plans, templates and the audit trail with
+> audited, one-time, reversible support impersonation; `src/lib/capabilities.ts`
+> is the single role + plan → capabilities resolver. The backup _restore drill_
+> checkbox stays open until it is exercised against a non-production database.
 
 ---
 

@@ -1,9 +1,16 @@
 'use client'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { ALLOWED_IMAGE_TYPES, MAX_UPLOAD_BYTES } from '@/lib/validation'
-import { getBlockSpec, type BlockField, type BuilderNode, type BuilderNodeProps } from './types'
+import {
+  getBlockSpec,
+  type BlockField,
+  type BuilderEntry,
+  type BuilderNode,
+  type BuilderNodeProps
+} from './types'
 
 type OnChange = (id: string, patch: Partial<BuilderNodeProps>) => void
+type FieldValue = string | string[] | BuilderEntry[]
 
 export function Inspector({ node, onChange }: { node: BuilderNode | null; onChange: OnChange }) {
   if (!node) {
@@ -43,7 +50,90 @@ function Field({
   onChange: OnChange
 }) {
   const value = node.props?.[field.key]
-  const set = (next: string | string[]) => onChange(node.id, { [field.key]: next })
+  const set = (next: FieldValue) =>
+    onChange(node.id, { [field.key]: next } as Partial<BuilderNodeProps>)
+
+  if (field.kind === 'entries') {
+    const entries = Array.isArray(value) ? (value as BuilderEntry[]) : []
+    const inputs = field.entryFields ?? ['title', 'body']
+    const labels = field.entryLabels ?? {}
+    const titleLabel = labels.title ?? 'Title'
+    const updateEntry = (index: number, patch: Partial<BuilderEntry>) =>
+      set(entries.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)))
+    return (
+      <div className="space-y-2.5">
+        <span className="block text-sm text-slate-300">{field.label}</span>
+        {entries.length === 0 && (
+          <p className="text-xs text-slate-500">No entries yet. Add the first one below.</p>
+        )}
+        {entries.map((entry, index) => (
+          <div
+            key={index}
+            className="space-y-2 rounded-xl border border-line/10 bg-surface/[0.02] p-2.5"
+          >
+            <div className="flex items-center gap-2">
+              {inputs.includes('title') && (
+                <input
+                  className="field h-8 min-w-0 flex-1 px-2 py-1 text-xs"
+                  value={entry.title ?? ''}
+                  aria-label={`${titleLabel} ${index + 1}`}
+                  placeholder={titleLabel}
+                  onChange={(e) => updateEntry(index, { title: e.target.value })}
+                />
+              )}
+              {inputs.includes('meta') && (
+                <input
+                  className="field h-8 w-28 shrink-0 px-2 py-1 text-xs"
+                  value={entry.meta ?? ''}
+                  aria-label={`${labels.meta ?? 'Meta'} ${index + 1}`}
+                  placeholder={labels.meta ?? 'Meta'}
+                  onChange={(e) => updateEntry(index, { meta: e.target.value })}
+                />
+              )}
+              <button
+                type="button"
+                aria-label={`Remove ${titleLabel} ${index + 1}`}
+                title="Remove"
+                onClick={() => set(entries.filter((_, i) => i !== index))}
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line/10 text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300"
+              >
+                ×
+              </button>
+            </div>
+            {inputs.includes('body') && (
+              <textarea
+                className="field min-h-[3.5rem] resize-y px-2 py-1.5 text-xs"
+                value={entry.body ?? ''}
+                aria-label={`${labels.body ?? 'Body'} ${index + 1}`}
+                placeholder={labels.body ?? 'Body'}
+                onChange={(e) => updateEntry(index, { body: e.target.value })}
+              />
+            )}
+            {inputs.includes('points') && (
+              <textarea
+                className="field min-h-[4.5rem] resize-y px-2 py-1.5 text-xs"
+                value={(entry.points ?? []).join('\n')}
+                aria-label={`${labels.points ?? 'Points'} ${index + 1}`}
+                placeholder={labels.points ?? 'Points (one per line)'}
+                onChange={(e) =>
+                  updateEntry(index, {
+                    points: e.target.value.split('\n').slice(0, 12)
+                  })
+                }
+              />
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => set([...entries, { title: '', meta: '', body: '', points: [] }])}
+          className="w-full rounded-xl border border-dashed border-line/15 px-3 py-2 text-xs text-slate-300 transition hover:border-indigo-400/40 hover:text-indigo-200"
+        >
+          + Add {field.label.toLowerCase().replace(/s$/, '')}
+        </button>
+      </div>
+    )
+  }
 
   if (field.kind === 'image') {
     const src = typeof value === 'string' ? value : ''

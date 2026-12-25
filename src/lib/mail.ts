@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer'
 import { env } from '@/lib/env'
+import { verificationEmail, passwordResetEmail } from '@/lib/email-templates'
 
 let transporter: Transporter | null = null
 
@@ -20,6 +21,7 @@ export async function sendMail(options: {
   to: string
   subject: string
   text: string
+  html?: string
 }): Promise<void> {
   const client = getTransporter()
   if (!client) throw new Error('SMTP is not configured (SMTP_HOST is missing)')
@@ -27,18 +29,17 @@ export async function sendMail(options: {
     from: env.EMAIL_FROM ?? 'no-reply@example.com',
     to: options.to,
     subject: options.subject,
-    text: options.text
+    text: options.text,
+    html: options.html
   })
 }
 
 export function sendVerificationEmail(email: string, url: string): Promise<void> {
-  return sendMail({ to: email, subject: 'Verify your email', text: `Verify your email: ${url}` })
+  const content = verificationEmail(url)
+  return sendMail({ to: email, ...content })
 }
 
 export function sendPasswordResetEmail(email: string, url: string): Promise<void> {
-  return sendMail({
-    to: email,
-    subject: 'Reset your password',
-    text: `Reset your password: ${url}`
-  })
+  const content = passwordResetEmail(url)
+  return sendMail({ to: email, ...content })
 }

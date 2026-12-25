@@ -47,6 +47,31 @@ describe('builderNodeSchema', () => {
     const tooLong = { id: 'a', type: 'text', props: { content: 'x'.repeat(5001) } }
     expect(builderNodeSchema.safeParse(tooLong).success).toBe(false)
   })
+
+  it('validates structured entries and alignment', () => {
+    const node = {
+      id: 'a',
+      type: 'features',
+      props: {
+        align: 'center',
+        entries: [
+          { title: 'One', body: 'First' },
+          { title: 'Two', body: 'Second' }
+        ]
+      }
+    }
+    expect(builderNodeSchema.safeParse(node).success).toBe(true)
+
+    const tooMany = {
+      id: 'a',
+      type: 'features',
+      props: { entries: Array.from({ length: 13 }, () => ({ title: 'x' })) }
+    }
+    expect(builderNodeSchema.safeParse(tooMany).success).toBe(false)
+    expect(
+      builderNodeSchema.safeParse({ id: 'a', type: 'heading', props: { align: 'right' } }).success
+    ).toBe(false)
+  })
 })
 
 describe('createNode', () => {

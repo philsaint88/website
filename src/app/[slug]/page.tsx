@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { prisma } from '@/lib/prisma'
-import { siteSnapshotSchema } from '@/components/builder/types'
+import { siteSnapshotSchema, siteThemeStyle } from '@/components/builder/types'
 import { BlockView } from '@/components/builder/BlockView'
 
 // Published sites are cached and only refreshed when a publish/unpublish action
@@ -60,7 +60,10 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
 
   if (nodes.length === 0) {
     return (
-      <main className="grid min-h-screen place-items-center px-6">
+      <main
+        className="public-site light grid place-items-center px-6"
+        style={siteThemeStyle(nodes)}
+      >
         <div className="text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-strong">{site.name}</h1>
           <p className="mt-3 text-slate-400">This site has no content yet.</p>
@@ -70,13 +73,13 @@ export default async function PublicSitePage({ params }: { params: Promise<{ slu
   }
 
   return (
-    <main className="min-h-screen">
-      <div className="container mx-auto max-w-3xl space-y-8 px-6 py-20">
+    <main className="public-site light" style={siteThemeStyle(nodes)}>
+      <div className="container mx-auto max-w-6xl space-y-12 px-6 py-20 sm:px-10 lg:py-24">
         {nodes.map((node) => (
-          <BlockView key={node.id} node={node} surface="published" />
+          <BlockView key={node.id} node={node} surface="published" siteSlug={slug} />
         ))}
       </div>
-      <footer className="container mx-auto max-w-3xl px-6 pb-16">
+      <footer className="container mx-auto max-w-6xl px-6 pb-16 sm:px-10">
         <Link
           href="/"
           className="inline-flex items-center gap-2 rounded-full border border-line/10 bg-surface/5 px-3.5 py-1.5 text-xs text-slate-400 transition hover:border-line/20 hover:text-slate-200"

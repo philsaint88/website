@@ -10,6 +10,7 @@ playwright-report/
 blob-report/
 .lighthouseci/
 public/uploads/
+backups/
 .vscode/
 .DS_Store
 Thumbs.db

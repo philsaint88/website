@@ -5,14 +5,14 @@ import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { recordMetric } from '@/lib/metrics'
 import { requestIdFromHeaders } from '@/lib/request-id'
-import { registerSchema } from '@/lib/validation'
+import { registerSchema, PASSWORD_HASH_ROUNDS } from '@/lib/validation'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
-import { sendVerificationEmail } from '@/lib/mail'
+import { queueVerificationEmail } from '@/lib/jobs'
 import { appUrl } from '@/lib/env'
 
 export async function POST(req: Request) {
   const requestId = requestIdFromHeaders(req.headers)
-  const limit = rateLimit(`register:${clientIp(req)}`, 10, 60_000)
+  const limit = await rateLimit(`register:${clientIp(req)}`, 10, 60_000)
   if (!limit.ok) {
     return NextResponse.json(
       { error: 'Too many requests. Please try again shortly.' },
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   try {
     const existing = await prisma.user.findUnique({ where: { email } })
     if (!existing) {
-      const passwordHash = await bcrypt.hash(password, 10)
+      const passwordHash = await bcrypt.hash(password, PASSWORD_HASH_ROUNDS)
       const user = await prisma.user.create({
         data: { email, name, passwordHash, role: 'CUSTOMER' }
       })
@@ -44,12 +44,9 @@ export async function POST(req: Request) {
 
       recordMetric('signup', 'success', { requestId, userId: user.id })
 
-      try {
-        await sendVerificationEmail(email, `${appUrl()}/verify-email?token=${token}`)
-      } catch (mailError) {
-        // Best-effort delivery: a broken SMTP config must not fail registration.
-        logger.error('verification_email_failed', { requestId, email, error: mailError })
-      }
+      // Delivery is handled asynchronously by the job worker; queueing never
+      // fails registration (the helper falls back to direct send if needed).
+      await queueVerificationEmail(email, `${appUrl()}/verify-email?token=${token}`)
     }
 
     // Neutral response: never reveal whether the address was already registered.

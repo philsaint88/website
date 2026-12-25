@@ -1,9 +1,13 @@
+import { logger } from '@/lib/logger'
+
 /**
- * Minimal in-memory fixed-window rate limiter.
+ * Rate limiter with two backends:
  *
- * Intended as a first line of defence for auth endpoints. It is per-process, so
- * for multi-instance deployments this should be backed by a shared store
- * (Redis/Upstash) — tracked in the roadmap.
+ * - In-memory fixed window (default, per-process) — fine for local dev and
+ *   single-instance deployments.
+ * - Upstash Redis REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`)
+ *   — shared across instances for production. Fails open to the in-memory
+ *   backend if the backend is unreachable so an outage cannot lock everyone out.
  */
 
 type Bucket = { count: number; resetAt: number }
@@ -26,7 +30,15 @@ function sweep(now: number) {
   }
 }
 
-export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
+function memoryPeek(key: string, limit: number): boolean {
+  const now = Date.now()
+  sweep(now)
+  const bucket = buckets.get(key)
+  if (!bucket || bucket.resetAt <= now) return true
+  return bucket.count < limit
+}
+
+function memoryRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now()
   sweep(now)
 
@@ -44,8 +56,87 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   return { ok: true, remaining: limit - bucket.count, retryAfterSec: 0 }
 }
 
-export function clientIp(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for')
+type UpstashConfig = { url: string; token: string }
+
+function upstashConfig(): UpstashConfig | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!url || !token) return null
+  return { url: url.replace(/\/$/, ''), token }
+}
+
+async function upstashPipeline(config: UpstashConfig, commands: string[][]): Promise<unknown[]> {
+  const res = await fetch(`${config.url}/pipeline`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(commands),
+    cache: 'no-store'
+  })
+  if (!res.ok) throw new Error(`Upstash responded ${res.status}`)
+  const data = (await res.json()) as { result?: unknown }[]
+  return data.map((entry) => entry.result)
+}
+
+/**
+ * Check whether `key` is still under `limit` without consuming a slot. Use it
+ * for flows that should only count failures (e.g. failed sign-in attempts).
+ */
+export async function peekRateLimit(key: string, limit: number): Promise<boolean> {
+  const config = upstashConfig()
+  if (!config) return memoryPeek(key, limit)
+  try {
+    const [count] = await upstashPipeline(config, [['GET', `rl:${key}`]])
+    return Number(count ?? 0) < limit
+  } catch (error) {
+    logger.warn('rate_limit_backend_peek_failed', { error })
+    return memoryPeek(key, limit)
+  }
+}
+
+export async function rateLimit(
+  key: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const config = upstashConfig()
+  if (!config) return memoryRateLimit(key, limit, windowMs)
+  try {
+    const redisKey = `rl:${key}`
+    const [countRaw, ttlRaw] = await upstashPipeline(config, [
+      ['INCR', redisKey],
+      ['PTTL', redisKey]
+    ])
+    const count = Number(countRaw)
+    let ttl = Number(ttlRaw)
+    if (ttl < 0) {
+      await upstashPipeline(config, [['PEXPIRE', redisKey, String(windowMs)]])
+      ttl = windowMs
+    }
+    const retryAfterSec = Math.max(1, Math.ceil(ttl / 1000))
+    if (count > limit) return { ok: false, remaining: 0, retryAfterSec }
+    return { ok: true, remaining: Math.max(0, limit - count), retryAfterSec: 0 }
+  } catch (error) {
+    logger.warn('rate_limit_backend_failed', { error })
+    return memoryRateLimit(key, limit, windowMs)
+  }
+}
+
+type HeadersLike = { get(name: string): string | null }
+
+export function clientIpFromHeaders(headers: HeadersLike): string {
+  // Deployment platforms that set a trusted header overwrite it themselves;
+  // otherwise fall back to the standard proxy headers (first hop).
+  const forwarded =
+    headers.get('x-vercel-forwarded-for') ||
+    headers.get('x-forwarded-for') ||
+    headers.get('x-real-ip')
   if (forwarded) return forwarded.split(',')[0].trim()
-  return req.headers.get('x-real-ip') || 'unknown'
+  return 'unknown'
+}
+
+export function clientIp(req: Request): string {
+  return clientIpFromHeaders(req.headers)
 }

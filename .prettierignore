@@ -20,6 +20,7 @@ test-results
 blob-report
 .lighthouseci
 public/uploads
+work
 
 # Editor / OS
 .vscode

@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
 import { logger } from '@/lib/logger'
-import { isAppRole } from '@/lib/roles'
+import { hasRole, isAppRole } from '@/lib/roles'
 
 const authConfig = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -41,7 +41,45 @@ const authConfig = NextAuth({
           id: user.id,
           email: user.email,
           name: user.name || undefined,
-          role: isAppRole(user.role) ? user.role : 'CUSTOMER'
+          role: isAppRole(user.role) ? user.role : 'CUSTOMER',
+          tokenVersion: user.tokenVersion
+        }
+      }
+    }),
+    Credentials({
+      id: 'impersonate',
+      name: 'Impersonation',
+      credentials: { token: { label: 'Token', type: 'text' } },
+      authorize: async (credentials) => {
+        const token = String(credentials?.token || '')
+        if (!token) return null
+        const row = await prisma.impersonationToken.findUnique({ where: { token } })
+        if (!row || row.usedAt || row.expires < new Date()) return null
+
+        const [admin, target] = await Promise.all([
+          prisma.user.findUnique({ where: { id: row.adminId } }),
+          prisma.user.findUnique({ where: { id: row.userId } })
+        ])
+        if (!admin || !target) return null
+        const adminRole = isAppRole(admin.role) ? admin.role : 'CUSTOMER'
+        if (!hasRole(adminRole, 'ADMIN')) return null
+        if (target.role === 'SUPERADMIN' && adminRole !== 'SUPERADMIN') return null
+
+        await prisma.impersonationToken.update({
+          where: { token },
+          data: { usedAt: new Date() }
+        })
+        logger.info('impersonation_started', {
+          adminId: admin.id,
+          targetId: target.id
+        })
+        return {
+          id: target.id,
+          email: target.email,
+          name: target.name || undefined,
+          role: isAppRole(target.role) ? target.role : 'CUSTOMER',
+          tokenVersion: target.tokenVersion,
+          impersonatorId: admin.id === target.id ? undefined : admin.id
         }
       }
     })
@@ -51,6 +89,8 @@ const authConfig = NextAuth({
       if (user) {
         token.id = user.id
         token.role = isAppRole(user.role) ? user.role : 'CUSTOMER'
+        token.tokenVersion = typeof user.tokenVersion === 'number' ? user.tokenVersion : 0
+        if (typeof user.impersonatorId === 'string') token.impersonatorId = user.impersonatorId
       }
       return token
     },
@@ -59,6 +99,9 @@ const authConfig = NextAuth({
       // back with narrowing rather than a cast.
       session.user.id = typeof token.id === 'string' ? token.id : ''
       session.user.role = isAppRole(token.role) ? token.role : 'CUSTOMER'
+      session.user.tokenVersion = typeof token.tokenVersion === 'number' ? token.tokenVersion : 0
+      session.user.impersonatorId =
+        typeof token.impersonatorId === 'string' ? token.impersonatorId : undefined
       return session
     }
   }
